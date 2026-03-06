@@ -1,0 +1,50 @@
+import { FlowProvider } from './context/FlowContext';
+import AppLayout from './components/Layout/AppLayout';
+import PhoneFrame from './components/PhonePreview/PhoneFrame';
+import ChatHeader from './components/PhonePreview/ChatHeader';
+import ChatBody from './components/PhonePreview/ChatBody';
+import ChatInput from './components/PhonePreview/ChatInput';
+import FlowPanel from './components/FlowBuilder/FlowPanel';
+import AIPanel from './components/AIAssistant/AIPanel';
+import ExportButton from './components/Export/ExportButton';
+import { MessageSquareMore } from 'lucide-react';
+
+function AppHeader() {
+  return (
+    <div className="bg-white border-b border-gray-200 px-4 py-2.5 flex items-center justify-between">
+      <div className="flex items-center gap-2">
+        <div className="w-8 h-8 rounded-lg bg-wa-green flex items-center justify-center">
+          <MessageSquareMore size={18} className="text-white" />
+        </div>
+        <div>
+          <h1 className="font-bold text-gray-900 text-sm leading-tight">WhatsApp Flow Simulator</h1>
+          <p className="text-[10px] text-gray-400">Build realistic WhatsApp conversation flows</p>
+        </div>
+      </div>
+      <ExportButton />
+    </div>
+  );
+}
+
+function PhonePreview() {
+  return (
+    <PhoneFrame id="phone-preview">
+      <ChatHeader />
+      <ChatBody />
+      <ChatInput />
+    </PhoneFrame>
+  );
+}
+
+export default function App() {
+  return (
+    <FlowProvider>
+      <AppLayout
+        header={<AppHeader />}
+        left={<PhonePreview />}
+        center={<FlowPanel />}
+        right={<AIPanel />}
+      />
+    </FlowProvider>
+  );
+}

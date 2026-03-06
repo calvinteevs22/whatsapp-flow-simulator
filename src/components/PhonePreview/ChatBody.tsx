@@ -1,0 +1,29 @@
+import { useRef, useEffect } from 'react';
+import { useFlow } from '../../context/FlowContext';
+import MessageBubble from './MessageBubble';
+
+export default function ChatBody() {
+  const { state } = useFlow();
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [state.messages]);
+
+  return (
+    <div ref={scrollRef} className="flex-1 overflow-y-auto wa-doodle-bg px-3 py-2 space-y-1">
+      {/* Encryption notice */}
+      <div className="text-center my-3">
+        <div className="inline-block bg-[#FCF4CB] rounded-lg px-3 py-1.5 text-[11px] text-wa-text-secondary max-w-[280px]">
+          🔒 Messages and calls are end-to-end encrypted. No one outside of this chat, not even WhatsApp, can read or listen to them.
+        </div>
+      </div>
+
+      {state.messages.map((msg, idx) => (
+        <MessageBubble key={msg.id} message={msg} index={idx} />
+      ))}
+    </div>
+  );
+}
