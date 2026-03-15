@@ -1,5 +1,14 @@
 import React, { createContext, useContext, useReducer, type ReactNode } from 'react';
-import type { AppState, AppAction } from '../types';
+import { v4 as uuidv4 } from 'uuid';
+import type { AppState, AppAction, Message } from '../types';
+
+const STORAGE_KEY = 'wa_sim_flow_state';
+
+const defaultPlayback = {
+  isPlaying: false,
+  visibleCount: 0,
+  speed: 1500,
+};
 
 const defaultState: AppState = {
   messages: [],
@@ -8,15 +17,38 @@ const defaultState: AppState = {
     isVerified: true,
   },
   selectedMessageId: null,
-  isAIGenerating: false,
-  aiChatMessages: [],
-  apiKey: localStorage.getItem('wa_sim_api_key') || '',
+  playback: defaultPlayback,
 };
+
+function loadState(): AppState {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      localStorage.removeItem('wa_sim_api_key');
+      return {
+        ...defaultState,
+        messages: parsed.messages || [],
+        businessProfile: parsed.businessProfile || defaultState.businessProfile,
+      };
+    }
+  } catch { /* ignore */ }
+  return defaultState;
+}
+
+function persistState(state: AppState) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      messages: state.messages,
+      businessProfile: state.businessProfile,
+    }));
+  } catch { /* quota exceeded */ }
+}
 
 function appReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
     case 'SET_MESSAGES':
-      return { ...state, messages: action.messages };
+      return { ...state, messages: action.messages, playback: defaultPlayback };
     case 'ADD_MESSAGE':
       return { ...state, messages: [...state.messages, action.message] };
     case 'UPDATE_MESSAGE':
@@ -41,18 +73,48 @@ function appReducer(state: AppState, action: AppAction): AppState {
       };
     case 'SELECT_MESSAGE':
       return { ...state, selectedMessageId: action.id };
-    case 'SET_AI_GENERATING':
-      return { ...state, isAIGenerating: action.isGenerating };
-    case 'ADD_AI_CHAT_MESSAGE':
-      return { ...state, aiChatMessages: [...state.aiChatMessages, action.message] };
-    case 'CLEAR_AI_CHAT':
-      return { ...state, aiChatMessages: [] };
-    case 'SET_API_KEY':
-      localStorage.setItem('wa_sim_api_key', action.key);
-      return { ...state, apiKey: action.key };
+    case 'DUPLICATE_MESSAGE': {
+      const idx = state.messages.findIndex((m) => m.id === action.id);
+      if (idx === -1) return state;
+      const original = state.messages[idx];
+      const clone: Message = {
+        ...JSON.parse(JSON.stringify(original)),
+        id: uuidv4(),
+        buttons: original.buttons?.map((b) => ({ ...b, id: uuidv4() })),
+        listSections: original.listSections?.map((s) => ({
+          ...s,
+          items: s.items.map((item) => ({ ...item, id: uuidv4() })),
+        })),
+        carouselCards: original.carouselCards?.map((card) => ({
+          ...JSON.parse(JSON.stringify(card)),
+          id: uuidv4(),
+          buttons: card.buttons.map((b) => ({ ...b, id: uuidv4() })),
+        })),
+      };
+      const newMessages = [...state.messages];
+      newMessages.splice(idx + 1, 0, clone);
+      return { ...state, messages: newMessages };
+    }
+    case 'START_PLAYBACK':
+      return { ...state, playback: { ...state.playback, isPlaying: true, visibleCount: 0 } };
+    case 'STOP_PLAYBACK':
+      return { ...state, playback: { ...state.playback, isPlaying: false } };
+    case 'ADVANCE_PLAYBACK':
+      return { ...state, playback: { ...state.playback, visibleCount: state.playback.visibleCount + 1 } };
+    case 'SET_PLAYBACK_SPEED':
+      return { ...state, playback: { ...state.playback, speed: action.speed } };
     default:
       return state;
   }
+}
+
+function persistingReducer(state: AppState, action: AppAction): AppState {
+  const newState = appReducer(state, action);
+  // Persist only on data-changing actions
+  if (['SET_MESSAGES', 'ADD_MESSAGE', 'UPDATE_MESSAGE', 'DELETE_MESSAGE', 'DUPLICATE_MESSAGE', 'REORDER_MESSAGES', 'SET_BUSINESS_PROFILE'].includes(action.type)) {
+    persistState(newState);
+  }
+  return newState;
 }
 
 const FlowContext = createContext<{
@@ -61,7 +123,7 @@ const FlowContext = createContext<{
 } | null>(null);
 
 export function FlowProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(appReducer, defaultState);
+  const [state, dispatch] = useReducer(persistingReducer, undefined, loadState);
   return (
     <FlowContext.Provider value={{ state, dispatch }}>
       {children}

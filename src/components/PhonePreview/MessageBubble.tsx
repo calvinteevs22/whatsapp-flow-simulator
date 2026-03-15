@@ -5,6 +5,7 @@ import { parseWhatsAppFormatting } from '../../utils/messageHelpers';
 import ButtonGroup from './ButtonGroup';
 import ListPicker from './ListPicker';
 import MediaMessage from './MediaMessage';
+import CarouselPreview from './CarouselPreview';
 import { CheckCheck } from 'lucide-react';
 
 interface MessageBubbleProps {
@@ -34,6 +35,24 @@ export default function MessageBubble({ message, index }: MessageBubbleProps) {
       },
     });
   };
+
+  if (message.type === 'carousel' && message.carouselCards && message.carouselCards.length > 0) {
+    return (
+      <div
+        className="flex flex-col items-start animate-slide-up"
+        style={{ animationDelay: `${index * 0.05}s` }}
+        onClick={handleBubbleClick}
+      >
+        <CarouselPreview cards={message.carouselCards} />
+        {/* Timestamp */}
+        <div className="flex items-center gap-0.5 mt-0.5 ml-1">
+          <span className="text-[10.5px] text-wa-text-secondary">
+            {message.timestamp || '10:30'}
+          </span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

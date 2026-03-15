@@ -7,6 +7,21 @@ interface ButtonEditorProps {
   message: Message;
 }
 
+const CTA_PRESETS: { label: string; type: ButtonType }[] = [
+  { label: 'Shop Now', type: 'cta_url' },
+  { label: 'Buy Now', type: 'cta_url' },
+  { label: 'Learn More', type: 'cta_url' },
+  { label: 'Book Now', type: 'cta_url' },
+  { label: 'Sign Up', type: 'cta_url' },
+  { label: 'Get Quote', type: 'cta_url' },
+  { label: 'Order Now', type: 'cta_url' },
+  { label: 'View Details', type: 'cta_url' },
+  { label: 'Contact Us', type: 'cta_phone' },
+  { label: 'Call Now', type: 'cta_phone' },
+];
+
+export { CTA_PRESETS };
+
 export default function ButtonEditor({ message }: ButtonEditorProps) {
   const { dispatch } = useFlow();
   const buttons = message.buttons || [];
@@ -29,6 +44,14 @@ export default function ButtonEditor({ message }: ButtonEditorProps) {
     update(buttons.filter((_, i) => i !== idx));
   };
 
+  const handlePresetChange = (idx: number, value: string) => {
+    if (value === 'custom') return;
+    const preset = CTA_PRESETS.find((p) => p.label === value);
+    if (preset) {
+      updateButton(idx, { type: preset.type, label: preset.label });
+    }
+  };
+
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
@@ -48,6 +71,18 @@ export default function ButtonEditor({ message }: ButtonEditorProps) {
       <div className="space-y-2">
         {buttons.map((btn, idx) => (
           <div key={btn.id} className="border border-gray-200 rounded-lg p-2 space-y-1.5">
+            <div>
+              <select
+                value={CTA_PRESETS.some((p) => p.label === btn.label) ? btn.label : 'custom'}
+                onChange={(e) => handlePresetChange(idx, e.target.value)}
+                className="w-full text-xs border border-gray-200 rounded px-1.5 py-1 bg-white mb-1.5"
+              >
+                <option value="custom">Custom</option>
+                {CTA_PRESETS.map((p) => (
+                  <option key={p.label} value={p.label}>{p.label}</option>
+                ))}
+              </select>
+            </div>
             <div className="flex gap-2">
               <select
                 value={btn.type}
@@ -63,8 +98,12 @@ export default function ButtonEditor({ message }: ButtonEditorProps) {
                 value={btn.label}
                 onChange={(e) => updateButton(idx, { label: e.target.value })}
                 placeholder="Label"
+                maxLength={20}
                 className="flex-1 text-xs border border-gray-200 rounded px-2 py-1"
               />
+              <span className={`text-[9px] shrink-0 ${btn.label.length >= 20 ? 'text-red-500' : btn.label.length >= 17 ? 'text-amber-500' : 'text-gray-400'}`}>
+                {btn.label.length}/20
+              </span>
               <button onClick={() => removeButton(idx)} className="text-gray-300 hover:text-red-500">
                 <Trash2 size={12} />
               </button>

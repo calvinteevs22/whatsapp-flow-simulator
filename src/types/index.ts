@@ -1,10 +1,10 @@
 import { v4 as uuidv4 } from 'uuid';
 
 export type MessageSender = 'business' | 'user';
-export type MessageType = 'text' | 'image' | 'video' | 'document' | 'interactive';
+export type MessageType = 'text' | 'image' | 'video' | 'document' | 'interactive' | 'carousel';
 export type ButtonType = 'quick_reply' | 'cta_url' | 'cta_phone';
 export type TemplateCategory = 'marketing' | 'utility' | 'authentication';
-export type Industry = 'ecommerce' | 'travel' | 'finance' | 'healthcare' | 'food' | 'automotive' | 'realestate' | 'education' | 'telecom';
+export type Industry = 'ecommerce' | 'travel' | 'finance' | 'healthcare' | 'food' | 'automotive' | 'realestate' | 'education' | 'telecom' | 'insurance' | 'government' | 'lending' | 'media' | 'logistics';
 
 export interface Button {
   id: string;
@@ -24,6 +24,16 @@ export interface ListSection {
   items: ListItem[];
 }
 
+export interface CarouselCard {
+  id: string;
+  mediaUrl?: string;
+  mediaType?: 'image' | 'video';
+  title: string;
+  body: string;
+  price?: string;
+  buttons: Button[];
+}
+
 export interface Message {
   id: string;
   sender: MessageSender;
@@ -36,6 +46,7 @@ export interface Message {
   buttons?: Button[];
   listSections?: ListSection[];
   listButtonLabel?: string;
+  carouselCards?: CarouselCard[];
   timestamp?: string;
 }
 
@@ -55,19 +66,15 @@ export interface FlowTemplate {
   businessProfile: BusinessProfile;
 }
 
-export interface AIChatMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-}
-
 export interface AppState {
   messages: Message[];
   businessProfile: BusinessProfile;
   selectedMessageId: string | null;
-  isAIGenerating: boolean;
-  aiChatMessages: AIChatMessage[];
-  apiKey: string;
+  playback: {
+    isPlaying: boolean;
+    visibleCount: number;
+    speed: number;
+  };
 }
 
 export type AppAction =
@@ -78,10 +85,11 @@ export type AppAction =
   | { type: 'REORDER_MESSAGES'; messages: Message[] }
   | { type: 'SET_BUSINESS_PROFILE'; profile: Partial<BusinessProfile> }
   | { type: 'SELECT_MESSAGE'; id: string | null }
-  | { type: 'SET_AI_GENERATING'; isGenerating: boolean }
-  | { type: 'ADD_AI_CHAT_MESSAGE'; message: AIChatMessage }
-  | { type: 'CLEAR_AI_CHAT' }
-  | { type: 'SET_API_KEY'; key: string };
+  | { type: 'DUPLICATE_MESSAGE'; id: string }
+  | { type: 'START_PLAYBACK' }
+  | { type: 'STOP_PLAYBACK' }
+  | { type: 'ADVANCE_PLAYBACK' }
+  | { type: 'SET_PLAYBACK_SPEED'; speed: number };
 
 export function createMessage(partial: Partial<Message> & { sender: MessageSender; content: string }): Message {
   return {
@@ -95,6 +103,16 @@ export function createMessage(partial: Partial<Message> & { sender: MessageSende
 export function createButton(partial: Partial<Button> & { label: string; type: ButtonType }): Button {
   return {
     id: uuidv4(),
+    ...partial,
+  };
+}
+
+export function createCarouselCard(partial?: Partial<CarouselCard>): CarouselCard {
+  return {
+    id: uuidv4(),
+    title: '',
+    body: '',
+    buttons: [],
     ...partial,
   };
 }
