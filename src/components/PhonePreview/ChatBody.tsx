@@ -1,16 +1,21 @@
 import { useRef, useEffect } from 'react';
 import { useFlow } from '../../context/FlowContext';
 import MessageBubble from './MessageBubble';
+import TypingIndicator from './TypingIndicator';
 
 export default function ChatBody() {
   const { state } = useFlow();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const visibleMessages = state.playback.isPlaying
+    ? state.messages.slice(0, state.playback.visibleCount)
+    : state.messages;
+  const showTyping = state.playback.isPlaying && state.playback.visibleCount < state.messages.length;
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [state.messages]);
+  }, [visibleMessages.length, showTyping]);
 
   return (
     <div ref={scrollRef} className="flex-1 overflow-y-auto wa-doodle-bg px-3 py-2 space-y-1">
@@ -21,9 +26,11 @@ export default function ChatBody() {
         </div>
       </div>
 
-      {state.messages.map((msg, idx) => (
+      {visibleMessages.map((msg, idx) => (
         <MessageBubble key={msg.id} message={msg} index={idx} />
       ))}
+
+      {showTyping && <TypingIndicator />}
     </div>
   );
 }

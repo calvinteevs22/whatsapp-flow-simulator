@@ -1,20 +1,31 @@
 import { useState } from 'react';
 import { useFlow } from '../../context/FlowContext';
 import { filterTemplates } from '../../data/templates';
-import type { TemplateCategory, Industry } from '../../types';
+import type { TemplateCategory, Industry, FlowTemplate } from '../../types';
 import TemplateCard from './TemplateCard';
 import IndustryFilter from './IndustryFilter';
+import ConfirmDialog from '../common/ConfirmDialog';
 
 export default function TemplateLibrary() {
-  const { dispatch } = useFlow();
+  const { state, dispatch } = useFlow();
   const [category, setCategory] = useState<TemplateCategory | ''>('');
   const [industry, setIndustry] = useState<Industry | ''>('');
+  const [pendingTemplate, setPendingTemplate] = useState<FlowTemplate | null>(null);
 
   const filtered = filterTemplates(category || undefined, industry || undefined);
 
-  const applyTemplate = (template: typeof filtered[number]) => {
+  const applyTemplate = (template: FlowTemplate) => {
+    if (state.messages.length > 0) {
+      setPendingTemplate(template);
+    } else {
+      doApply(template);
+    }
+  };
+
+  const doApply = (template: FlowTemplate) => {
     dispatch({ type: 'SET_MESSAGES', messages: template.messages });
     dispatch({ type: 'SET_BUSINESS_PROFILE', profile: template.businessProfile });
+    setPendingTemplate(null);
   };
 
   return (
@@ -43,6 +54,13 @@ export default function TemplateLibrary() {
         <IndustryFilter value={industry} onChange={setIndustry} />
       </div>
 
+      {/* Template Count */}
+      <div className="px-3 pt-2 shrink-0">
+        <p className="text-xs text-gray-400">
+          {filtered.length} {filtered.length === 1 ? 'template' : 'templates'}
+        </p>
+      </div>
+
       {/* Template Grid */}
       <div className="flex-1 overflow-y-auto p-3 space-y-2">
         {filtered.length === 0 ? (
@@ -53,6 +71,15 @@ export default function TemplateLibrary() {
           ))
         )}
       </div>
+
+      <ConfirmDialog
+        open={!!pendingTemplate}
+        title="Replace Current Flow?"
+        message="This will replace your current flow with the selected template. Your existing messages will be lost."
+        confirmLabel="Replace"
+        onConfirm={() => pendingTemplate && doApply(pendingTemplate)}
+        onCancel={() => setPendingTemplate(null)}
+      />
     </div>
   );
 }

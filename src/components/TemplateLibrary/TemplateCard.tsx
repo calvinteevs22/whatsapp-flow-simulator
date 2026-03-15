@@ -1,4 +1,4 @@
-import { MessageSquare, ShoppingBag, Plane, DollarSign, Heart, UtensilsCrossed, Car, Home, GraduationCap, Radio } from 'lucide-react';
+import { MessageSquare, ShoppingBag, Plane, DollarSign, Heart, UtensilsCrossed, Car, Home, GraduationCap, Radio, Shield, Landmark, Banknote, Tv, Truck } from 'lucide-react';
 import type { FlowTemplate } from '../../types';
 
 interface TemplateCardProps {
@@ -22,6 +22,11 @@ const industryIcons: Record<string, typeof MessageSquare> = {
   realestate: Home,
   education: GraduationCap,
   telecom: Radio,
+  insurance: Shield,
+  government: Landmark,
+  lending: Banknote,
+  media: Tv,
+  logistics: Truck,
 };
 
 export default function TemplateCard({ template, onApply }: TemplateCardProps) {
@@ -41,11 +46,17 @@ export default function TemplateCard({ template, onApply }: TemplateCardProps) {
             </span>
           </div>
           <p className="text-xs text-gray-500 line-clamp-2">{template.description}</p>
+          <div className="mt-1.5 bg-gray-50 rounded px-2 py-1.5 text-[11px] text-gray-600 line-clamp-2">
+            {template.messages[0]?.content.substring(0, 120)}
+            {(template.messages[0]?.content.length || 0) > 120 ? '...' : ''}
+          </div>
           <div className="flex items-center justify-between mt-2">
-            <span className="text-[10px] text-gray-400">{template.messages.length} messages</span>
+            <span className="text-[10px] text-gray-400">
+              {template.messages.length} messages &middot; {template.businessProfile.name}
+            </span>
             <button
               onClick={onApply}
-              className="text-xs text-wa-link hover:text-wa-header font-medium opacity-0 group-hover:opacity-100 transition-opacity"
+              className="text-xs text-wa-link hover:text-wa-header font-medium transition-colors"
             >
               Use Template
             </button>

@@ -4,8 +4,8 @@ import PhoneFrame from './components/PhonePreview/PhoneFrame';
 import ChatHeader from './components/PhonePreview/ChatHeader';
 import ChatBody from './components/PhonePreview/ChatBody';
 import ChatInput from './components/PhonePreview/ChatInput';
+import PlaybackControls from './components/PhonePreview/PlaybackControls';
 import FlowPanel from './components/FlowBuilder/FlowPanel';
-import AIPanel from './components/AIAssistant/AIPanel';
 import ExportButton from './components/Export/ExportButton';
 import { MessageSquareMore } from 'lucide-react';
 
@@ -28,11 +28,18 @@ function AppHeader() {
 
 function PhonePreview() {
   return (
-    <PhoneFrame id="phone-preview">
-      <ChatHeader />
-      <ChatBody />
-      <ChatInput />
-    </PhoneFrame>
+    <div className="h-full flex flex-col">
+      <div className="flex-1 min-h-0">
+        <PhoneFrame id="phone-preview">
+          <ChatHeader />
+          <ChatBody />
+          <ChatInput />
+        </PhoneFrame>
+      </div>
+      <div className="shrink-0">
+        <PlaybackControls />
+      </div>
+    </div>
   );
 }
 
@@ -43,7 +50,6 @@ export default function App() {
         header={<AppHeader />}
         left={<PhonePreview />}
         center={<FlowPanel />}
-        right={<AIPanel />}
       />
     </FlowProvider>
   );

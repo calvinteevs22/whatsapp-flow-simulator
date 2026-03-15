@@ -1,6 +1,6 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, Trash2, Building2, User } from 'lucide-react';
+import { GripVertical, Trash2, Copy, Building2, User } from 'lucide-react';
 import type { Message } from '../../types';
 import { useFlow } from '../../context/FlowContext';
 import { getMessagePreview } from '../../utils/messageHelpers';
@@ -82,15 +82,28 @@ export default function MessageCard({ message, index }: MessageCardProps) {
         )}
       </div>
 
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          dispatch({ type: 'DELETE_MESSAGE', id: message.id });
-        }}
-        className="mt-1 opacity-0 group-hover:opacity-100 text-gray-300 hover:text-red-500 transition-all shrink-0"
-      >
-        <Trash2 size={14} />
-      </button>
+      <div className="flex items-center gap-0.5 mt-1 opacity-0 group-hover:opacity-100 transition-all shrink-0">
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            dispatch({ type: 'DUPLICATE_MESSAGE', id: message.id });
+          }}
+          className="text-gray-300 hover:text-wa-teal p-0.5"
+          title="Duplicate"
+        >
+          <Copy size={13} />
+        </button>
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            dispatch({ type: 'DELETE_MESSAGE', id: message.id });
+          }}
+          className="text-gray-300 hover:text-red-500 p-0.5"
+          title="Delete"
+        >
+          <Trash2 size={13} />
+        </button>
+      </div>
     </div>
   );
 }

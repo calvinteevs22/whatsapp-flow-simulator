@@ -1,9 +1,5 @@
 import type { Message } from '../types';
 
-export function formatTime(date?: Date): string {
-  return (date || new Date()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-}
-
 export function getMessagePreview(msg: Message): string {
   if (msg.type === 'image') return '📷 Photo';
   if (msg.type === 'video') return '🎥 Video';
@@ -12,7 +8,14 @@ export function getMessagePreview(msg: Message): string {
 }
 
 export function parseWhatsAppFormatting(text: string): string {
-  return text
+  // Escape HTML entities first to prevent XSS
+  const escaped = text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+  return escaped
     .replace(/\*(.*?)\*/g, '<strong>$1</strong>')
     .replace(/_(.*?)_/g, '<em>$1</em>')
     .replace(/~(.*?)~/g, '<del>$1</del>')

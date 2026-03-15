@@ -16,6 +16,11 @@ const industries: { value: Industry | ''; label: string }[] = [
   { value: 'realestate', label: 'Real Estate' },
   { value: 'education', label: 'Education' },
   { value: 'telecom', label: 'Telecom' },
+  { value: 'insurance', label: 'Insurance' },
+  { value: 'government', label: 'Government / Utilities' },
+  { value: 'lending', label: 'BFSI / Lending' },
+  { value: 'media', label: 'Media & Entertainment' },
+  { value: 'logistics', label: 'Logistics & Delivery' },
 ];
 
 export default function IndustryFilter({ value, onChange }: IndustryFilterProps) {
