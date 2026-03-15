@@ -39,12 +39,22 @@ export default function MediaMessage({ message }: MediaMessageProps) {
     return (
       <div className="rounded-md overflow-hidden mb-1 bg-gray-200">
         {message.mediaUrl ? (
-          <video
-            src={message.mediaUrl}
-            controls
-            className="w-full max-w-[264px]"
-            style={{ maxHeight: 200 }}
-          />
+          <div className="relative w-full max-w-[264px]" style={{ maxHeight: 200 }}>
+            <video
+              src={message.mediaUrl}
+              className="w-full h-full object-cover"
+              muted
+              playsInline
+            />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-full bg-black/50 flex items-center justify-center">
+                <Play size={24} className="text-white fill-white ml-1" />
+              </div>
+            </div>
+            <div className="absolute bottom-2 left-2 text-[11px] text-white bg-black/50 rounded px-1.5 py-0.5">
+              Video
+            </div>
+          </div>
         ) : (
           <div className="w-full h-[160px] flex items-center justify-center relative">
             <div className="w-12 h-12 rounded-full bg-black/50 flex items-center justify-center">

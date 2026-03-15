@@ -62,12 +62,12 @@ export default function ListSectionEditor({ message }: ListSectionEditorProps) {
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">
+        <label className="text-builder-xs font-semibold text-builder-label uppercase tracking-wider">
           List Sections ({sections.length})
         </label>
         <button
           onClick={addSection}
-          className="text-wa-link hover:text-wa-header text-xs flex items-center gap-0.5"
+          className="text-wa-link hover:text-wa-header text-builder-sm flex items-center gap-0.5"
         >
           <Plus size={12} /> Add Section
         </button>
@@ -75,7 +75,7 @@ export default function ListSectionEditor({ message }: ListSectionEditorProps) {
 
       {sections.length > 0 && (
         <div className="mb-2">
-          <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Button Label</label>
+          <label className="text-builder-xs font-semibold text-builder-label uppercase tracking-wider">Button Label</label>
           <input
             type="text"
             value={message.listButtonLabel || ''}
@@ -87,20 +87,20 @@ export default function ListSectionEditor({ message }: ListSectionEditorProps) {
               })
             }
             placeholder="Select an option"
-            className="mt-1 w-full text-xs border border-gray-200 rounded px-2 py-1"
+            className="mt-1 w-full text-builder-sm border border-builder-input-border rounded px-2 py-1"
           />
         </div>
       )}
 
       <div className="space-y-3">
         {sections.map((section, sIdx) => (
-          <div key={sIdx} className="border border-gray-200 rounded-lg p-2">
+          <div key={sIdx} className="bg-builder-section-bg rounded-lg p-3">
             <div className="flex items-center gap-1.5 mb-1.5">
               <input
                 type="text"
                 value={section.title}
                 onChange={(e) => updateSectionTitle(sIdx, e.target.value)}
-                className="flex-1 text-xs font-medium border border-gray-200 rounded px-2 py-1"
+                className="flex-1 text-builder-sm font-medium border border-builder-input-border rounded px-2 py-1 bg-white"
                 placeholder="Section title"
               />
               <button onClick={() => removeSection(sIdx)} className="text-gray-300 hover:text-red-500">
@@ -110,20 +110,20 @@ export default function ListSectionEditor({ message }: ListSectionEditorProps) {
 
             <div className="space-y-1 ml-2">
               {section.items.map((item, iIdx) => (
-                <div key={item.id} className="flex items-start gap-1">
+                <div key={item.id} className="flex items-start gap-1 bg-white border border-builder-border rounded p-1.5">
                   <div className="flex-1 space-y-0.5">
                     <input
                       type="text"
                       value={item.title}
                       onChange={(e) => updateItem(sIdx, iIdx, { title: e.target.value })}
-                      className="w-full text-xs border border-gray-200 rounded px-2 py-0.5"
+                      className="w-full text-builder-sm border border-builder-input-border rounded px-2 py-0.5"
                       placeholder="Item title"
                     />
                     <input
                       type="text"
                       value={item.description || ''}
                       onChange={(e) => updateItem(sIdx, iIdx, { description: e.target.value || undefined })}
-                      className="w-full text-[10px] border border-gray-100 rounded px-2 py-0.5 text-gray-500"
+                      className="w-full text-builder-xs border border-gray-100 rounded px-2 py-0.5 text-gray-500"
                       placeholder="Description (optional)"
                     />
                   </div>
@@ -134,7 +134,7 @@ export default function ListSectionEditor({ message }: ListSectionEditorProps) {
               ))}
               <button
                 onClick={() => addItem(sIdx)}
-                className="text-[10px] text-wa-link hover:text-wa-header flex items-center gap-0.5"
+                className="text-builder-xs text-wa-link hover:text-wa-header flex items-center gap-0.5"
               >
                 <Plus size={10} /> Add Item
               </button>

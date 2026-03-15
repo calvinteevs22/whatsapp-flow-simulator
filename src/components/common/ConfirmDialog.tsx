@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { X } from 'lucide-react';
 
 interface ConfirmDialogProps {
@@ -19,28 +20,49 @@ export default function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
-  if (!open) return null;
+  const [closing, setClosing] = useState(false);
+
+  if (!open && !closing) return null;
+
+  const handleCancel = () => {
+    setClosing(true);
+    setTimeout(() => {
+      setClosing(false);
+      onCancel();
+    }, 200);
+  };
+
+  const handleConfirm = () => {
+    setClosing(true);
+    setTimeout(() => {
+      setClosing(false);
+      onConfirm();
+    }, 200);
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/40" onClick={onCancel} />
-      <div className="relative bg-white rounded-xl shadow-xl max-w-sm w-full mx-4 animate-fade-in">
+      <div
+        className={`absolute inset-0 bg-black/40 ${closing ? 'animate-fade-out' : ''}`}
+        onClick={handleCancel}
+      />
+      <div className={`relative bg-white rounded-xl shadow-xl max-w-sm w-full mx-4 ${closing ? 'animate-slide-down' : 'animate-fade-in'}`}>
         <div className="flex items-center justify-between px-4 pt-4 pb-2">
           <h3 className="font-semibold text-gray-900 text-sm">{title}</h3>
-          <button onClick={onCancel} className="text-gray-400 hover:text-gray-600">
+          <button onClick={handleCancel} className="text-gray-400 hover:text-gray-600">
             <X size={16} />
           </button>
         </div>
         <p className="px-4 text-sm text-gray-600">{message}</p>
         <div className="flex gap-2 px-4 py-4 justify-end">
           <button
-            onClick={onCancel}
+            onClick={handleCancel}
             className="px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
           >
             {cancelLabel}
           </button>
           <button
-            onClick={onConfirm}
+            onClick={handleConfirm}
             className="px-3 py-1.5 text-sm bg-wa-header text-white rounded-lg hover:bg-wa-teal transition-colors"
           >
             {confirmLabel}

@@ -1,4 +1,5 @@
 import { FlowProvider } from './context/FlowContext';
+import { ToastProvider } from './context/ToastContext';
 import AppLayout from './components/Layout/AppLayout';
 import PhoneFrame from './components/PhonePreview/PhoneFrame';
 import ChatHeader from './components/PhonePreview/ChatHeader';
@@ -7,6 +8,7 @@ import ChatInput from './components/PhonePreview/ChatInput';
 import PlaybackControls from './components/PhonePreview/PlaybackControls';
 import FlowPanel from './components/FlowBuilder/FlowPanel';
 import ExportButton from './components/Export/ExportButton';
+import ToastContainer from './components/common/ToastContainer';
 import { MessageSquareMore } from 'lucide-react';
 
 function AppHeader() {
@@ -18,7 +20,7 @@ function AppHeader() {
         </div>
         <div>
           <h1 className="font-bold text-gray-900 text-sm leading-tight">WhatsApp Flow Simulator</h1>
-          <p className="text-[10px] text-gray-400">Build realistic WhatsApp conversation flows</p>
+          <p className="text-builder-xs text-gray-400">Build realistic WhatsApp conversation flows</p>
         </div>
       </div>
       <ExportButton />
@@ -46,11 +48,14 @@ function PhonePreview() {
 export default function App() {
   return (
     <FlowProvider>
-      <AppLayout
-        header={<AppHeader />}
-        left={<PhonePreview />}
-        center={<FlowPanel />}
-      />
+      <ToastProvider>
+        <AppLayout
+          header={<AppHeader />}
+          left={<PhonePreview />}
+          center={<FlowPanel />}
+        />
+        <ToastContainer />
+      </ToastProvider>
     </FlowProvider>
   );
 }

@@ -17,6 +17,7 @@ const defaultState: AppState = {
     isVerified: true,
   },
   selectedMessageId: null,
+  savedTemplates: [],
   playback: defaultPlayback,
 };
 
@@ -30,6 +31,7 @@ function loadState(): AppState {
         ...defaultState,
         messages: parsed.messages || [],
         businessProfile: parsed.businessProfile || defaultState.businessProfile,
+        savedTemplates: parsed.savedTemplates || [],
       };
     }
   } catch { /* ignore */ }
@@ -41,6 +43,7 @@ function persistState(state: AppState) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       messages: state.messages,
       businessProfile: state.businessProfile,
+      savedTemplates: state.savedTemplates,
     }));
   } catch { /* quota exceeded */ }
 }
@@ -103,6 +106,18 @@ function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, playback: { ...state.playback, visibleCount: state.playback.visibleCount + 1 } };
     case 'SET_PLAYBACK_SPEED':
       return { ...state, playback: { ...state.playback, speed: action.speed } };
+    case 'SAVE_TEMPLATE': {
+      const template = {
+        id: uuidv4(),
+        name: action.name,
+        savedAt: new Date().toISOString(),
+        messages: JSON.parse(JSON.stringify(state.messages)),
+        businessProfile: JSON.parse(JSON.stringify(state.businessProfile)),
+      };
+      return { ...state, savedTemplates: [...state.savedTemplates, template] };
+    }
+    case 'DELETE_SAVED_TEMPLATE':
+      return { ...state, savedTemplates: state.savedTemplates.filter((t) => t.id !== action.id) };
     default:
       return state;
   }
@@ -111,7 +126,7 @@ function appReducer(state: AppState, action: AppAction): AppState {
 function persistingReducer(state: AppState, action: AppAction): AppState {
   const newState = appReducer(state, action);
   // Persist only on data-changing actions
-  if (['SET_MESSAGES', 'ADD_MESSAGE', 'UPDATE_MESSAGE', 'DELETE_MESSAGE', 'DUPLICATE_MESSAGE', 'REORDER_MESSAGES', 'SET_BUSINESS_PROFILE'].includes(action.type)) {
+  if (['SET_MESSAGES', 'ADD_MESSAGE', 'UPDATE_MESSAGE', 'DELETE_MESSAGE', 'DUPLICATE_MESSAGE', 'REORDER_MESSAGES', 'SET_BUSINESS_PROFILE', 'SAVE_TEMPLATE', 'DELETE_SAVED_TEMPLATE'].includes(action.type)) {
     persistState(newState);
   }
   return newState;

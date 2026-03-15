@@ -38,7 +38,7 @@ export default function MessageCard({ message, index }: MessageCardProps) {
       className={`flex items-start gap-1.5 p-2 rounded-lg border cursor-pointer transition-all group
         ${isSelected
           ? 'border-wa-green bg-green-50'
-          : 'border-gray-200 hover:border-gray-300 bg-white'}`}
+          : 'border-gray-200 hover:border-gray-300 hover:shadow-sm bg-white'}`}
       onClick={() => dispatch({ type: 'SELECT_MESSAGE', id: message.id })}
     >
       <div
@@ -58,23 +58,23 @@ export default function MessageCard({ message, index }: MessageCardProps) {
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+          <span className="text-builder-xs font-semibold uppercase tracking-wider text-gray-400">
             {index + 1}.
           </span>
-          <span className={`text-[10px] font-medium uppercase tracking-wider ${isBusiness ? 'text-wa-header' : 'text-gray-500'}`}>
+          <span className={`text-builder-xs font-medium uppercase tracking-wider ${isBusiness ? 'text-wa-header' : 'text-gray-500'}`}>
             {isBusiness ? 'Business' : 'User'}
           </span>
           {message.type !== 'text' && (
-            <span className="text-[9px] bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded font-medium uppercase">
+            <span className="text-builder-xs bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded font-medium uppercase">
               {message.type}
             </span>
           )}
         </div>
-        <p className="text-xs text-gray-700 mt-0.5 truncate">{getMessagePreview(message)}</p>
+        <p className="text-builder-sm text-gray-700 mt-0.5 truncate">{getMessagePreview(message)}</p>
         {message.buttons && message.buttons.length > 0 && (
           <div className="flex gap-1 mt-1 flex-wrap">
             {message.buttons.map((btn) => (
-              <span key={btn.id} className="text-[9px] bg-blue-50 text-wa-link px-1.5 py-0.5 rounded">
+              <span key={btn.id} className="text-builder-xs bg-blue-50 text-wa-link px-1.5 py-0.5 rounded">
                 {btn.label}
               </span>
             ))}
@@ -82,7 +82,7 @@ export default function MessageCard({ message, index }: MessageCardProps) {
         )}
       </div>
 
-      <div className="flex items-center gap-0.5 mt-1 opacity-0 group-hover:opacity-100 transition-all shrink-0">
+      <div className="flex items-center gap-0.5 mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150 shrink-0">
         <button
           onClick={(e) => {
             e.stopPropagation();

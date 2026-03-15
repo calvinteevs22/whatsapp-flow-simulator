@@ -66,10 +66,27 @@ export interface FlowTemplate {
   businessProfile: BusinessProfile;
 }
 
+export interface SavedTemplate {
+  id: string;
+  name: string;
+  savedAt: string;
+  messages: Message[];
+  businessProfile: BusinessProfile;
+}
+
+export type ToastVariant = 'success' | 'error' | 'info';
+
+export interface Toast {
+  id: string;
+  message: string;
+  variant: ToastVariant;
+}
+
 export interface AppState {
   messages: Message[];
   businessProfile: BusinessProfile;
   selectedMessageId: string | null;
+  savedTemplates: SavedTemplate[];
   playback: {
     isPlaying: boolean;
     visibleCount: number;
@@ -89,7 +106,9 @@ export type AppAction =
   | { type: 'START_PLAYBACK' }
   | { type: 'STOP_PLAYBACK' }
   | { type: 'ADVANCE_PLAYBACK' }
-  | { type: 'SET_PLAYBACK_SPEED'; speed: number };
+  | { type: 'SET_PLAYBACK_SPEED'; speed: number }
+  | { type: 'SAVE_TEMPLATE'; name: string }
+  | { type: 'DELETE_SAVED_TEMPLATE'; id: string };
 
 export function createMessage(partial: Partial<Message> & { sender: MessageSender; content: string }): Message {
   return {

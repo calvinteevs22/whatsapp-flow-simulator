@@ -13,6 +13,15 @@
   --color-wa-link: #00A5F4;
   --color-wa-verified: #00A884;
   --color-wa-quick-reply-bg: #E1F3FB;
+
+  /* Builder design tokens */
+  --color-builder-bg: #F9FAFB;
+  --color-builder-section-bg: #F3F4F6;
+  --color-builder-border: #E5E7EB;
+  --color-builder-label: #6B7280;
+  --color-builder-input-border: #D1D5DB;
+  --color-builder-accent: #075E54;
+
   --font-family-sans: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
@@ -21,6 +30,7 @@
   scrollbar-color: #888 transparent;
 }
 
+/* Entry animations */
 @keyframes slide-up {
   from {
     opacity: 0;
@@ -51,6 +61,22 @@
   to { transform: translateX(0); }
 }
 
+/* Exit animations */
+@keyframes slide-out-right {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+
+@keyframes fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes slide-down {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(10px) scale(0.95); }
+}
+
 .animate-slide-up {
   animation: slide-up 0.3s ease-out forwards;
 }
@@ -61,6 +87,39 @@
 
 .animate-slide-in-right {
   animation: slide-in-right 0.25s ease-out forwards;
+}
+
+.animate-slide-out-right {
+  animation: slide-out-right 0.25s ease-in forwards;
+}
+
+.animate-fade-out {
+  animation: fade-out 0.2s ease-in forwards;
+}
+
+.animate-slide-down {
+  animation: slide-down 0.2s ease-in forwards;
+}
+
+/* Builder typography scale */
+.text-builder-xs {
+  font-size: 10px;
+  line-height: 14px;
+}
+
+.text-builder-sm {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.text-builder-base {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.text-builder-lg {
+  font-size: 16px;
+  line-height: 24px;
 }
 
 .wa-doodle-bg {

@@ -26,9 +26,22 @@ export default function ChatBody() {
         </div>
       </div>
 
-      {visibleMessages.map((msg, idx) => (
-        <MessageBubble key={msg.id} message={msg} index={idx} />
-      ))}
+      {/* TODAY date pill */}
+      <div className="text-center my-2">
+        <span className="inline-block bg-white/80 rounded-lg px-3 py-1 text-[11px] text-wa-text-secondary font-medium shadow-sm">
+          TODAY
+        </span>
+      </div>
+
+      {visibleMessages.map((msg, idx) => {
+        const prevMsg = idx > 0 ? visibleMessages[idx - 1] : null;
+        const senderChanged = prevMsg && prevMsg.sender !== msg.sender;
+        return (
+          <div key={msg.id} className={senderChanged ? 'mt-3' : ''}>
+            <MessageBubble message={msg} index={idx} />
+          </div>
+        );
+      })}
 
       {showTyping && <TypingIndicator />}
     </div>

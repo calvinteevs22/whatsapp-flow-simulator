@@ -55,13 +55,13 @@ export default function ButtonEditor({ message }: ButtonEditorProps) {
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">
+        <label className="text-builder-xs font-semibold text-builder-label uppercase tracking-wider">
           Buttons ({buttons.length}/3)
         </label>
         {buttons.length < 3 && (
           <button
             onClick={addButton}
-            className="text-wa-link hover:text-wa-header text-xs flex items-center gap-0.5"
+            className="text-wa-link hover:text-wa-header text-builder-sm flex items-center gap-0.5"
           >
             <Plus size={12} /> Add
           </button>
@@ -70,12 +70,12 @@ export default function ButtonEditor({ message }: ButtonEditorProps) {
 
       <div className="space-y-2">
         {buttons.map((btn, idx) => (
-          <div key={btn.id} className="border border-gray-200 rounded-lg p-2 space-y-1.5">
+          <div key={btn.id} className="bg-white border border-builder-border rounded-lg p-2 space-y-1.5 hover:border-gray-300 transition-colors">
             <div>
               <select
                 value={CTA_PRESETS.some((p) => p.label === btn.label) ? btn.label : 'custom'}
                 onChange={(e) => handlePresetChange(idx, e.target.value)}
-                className="w-full text-xs border border-gray-200 rounded px-1.5 py-1 bg-white mb-1.5"
+                className="w-full text-builder-sm border border-builder-input-border rounded px-1.5 py-1 bg-white mb-1.5"
               >
                 <option value="custom">Custom</option>
                 {CTA_PRESETS.map((p) => (
@@ -87,7 +87,7 @@ export default function ButtonEditor({ message }: ButtonEditorProps) {
               <select
                 value={btn.type}
                 onChange={(e) => updateButton(idx, { type: e.target.value as ButtonType })}
-                className="text-xs border border-gray-200 rounded px-1.5 py-1 bg-white"
+                className="text-builder-sm border border-builder-input-border rounded px-1.5 py-1 bg-white"
               >
                 <option value="quick_reply">Quick Reply</option>
                 <option value="cta_url">URL CTA</option>
@@ -99,9 +99,9 @@ export default function ButtonEditor({ message }: ButtonEditorProps) {
                 onChange={(e) => updateButton(idx, { label: e.target.value })}
                 placeholder="Label"
                 maxLength={20}
-                className="flex-1 text-xs border border-gray-200 rounded px-2 py-1"
+                className="flex-1 text-builder-sm border border-builder-input-border rounded px-2 py-1"
               />
-              <span className={`text-[9px] shrink-0 ${btn.label.length >= 20 ? 'text-red-500' : btn.label.length >= 17 ? 'text-amber-500' : 'text-gray-400'}`}>
+              <span className={`text-builder-xs shrink-0 ${btn.label.length >= 20 ? 'text-red-500' : btn.label.length >= 17 ? 'text-amber-500' : 'text-gray-400'}`}>
                 {btn.label.length}/20
               </span>
               <button onClick={() => removeButton(idx)} className="text-gray-300 hover:text-red-500">
@@ -114,7 +114,7 @@ export default function ButtonEditor({ message }: ButtonEditorProps) {
                 value={btn.value || ''}
                 onChange={(e) => updateButton(idx, { value: e.target.value })}
                 placeholder={btn.type === 'cta_url' ? 'https://...' : '+1234567890'}
-                className="w-full text-xs border border-gray-200 rounded px-2 py-1"
+                className="w-full text-builder-sm border border-builder-input-border rounded px-2 py-1"
               />
             )}
           </div>

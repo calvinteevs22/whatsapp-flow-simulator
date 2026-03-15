@@ -1,11 +1,13 @@
 import { useState, useRef } from 'react';
 import { useFlow } from '../../context/FlowContext';
+import { useToast } from '../../context/ToastContext';
 import { CheckCircle2, ChevronDown, ChevronRight, Upload, X } from 'lucide-react';
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB for avatars
 
 export default function BusinessProfile() {
   const { state, dispatch } = useFlow();
+  const { addToast } = useToast();
   const { businessProfile } = state;
   const [expanded, setExpanded] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -16,11 +18,11 @@ export default function BusinessProfile() {
 
   const handleAvatarUpload = (file: File) => {
     if (file.size > MAX_FILE_SIZE) {
-      alert('Avatar file too large. Max 2MB.');
+      addToast('Avatar file too large. Max 2MB.', 'error');
       return;
     }
     if (!file.type.startsWith('image/')) {
-      alert('Please upload an image file.');
+      addToast('Please upload an image file.', 'error');
       return;
     }
     const reader = new FileReader();
@@ -48,18 +50,18 @@ export default function BusinessProfile() {
           {businessProfile.avatarUrl ? (
             <img src={businessProfile.avatarUrl} alt="" className="w-full h-full object-cover" />
           ) : (
-            <span className="text-xs font-bold text-wa-header">
+            <span className="text-builder-sm font-bold text-wa-header">
               {businessProfile.name.charAt(0).toUpperCase()}
             </span>
           )}
         </div>
 
         <div className="flex items-center gap-1.5 min-w-0">
-          <span className="text-sm font-medium text-gray-800 truncate">{businessProfile.name || 'Business Name'}</span>
+          <span className="text-builder-base font-medium text-gray-800 truncate">{businessProfile.name || 'Business Name'}</span>
           {businessProfile.isVerified && <CheckCircle2 size={13} className="text-wa-verified shrink-0" />}
         </div>
 
-        <span className="text-[10px] text-gray-400 ml-auto shrink-0">
+        <span className="text-builder-xs text-gray-400 ml-auto shrink-0">
           {expanded ? 'Collapse' : 'Edit'}
         </span>
       </button>
@@ -69,7 +71,7 @@ export default function BusinessProfile() {
         <div className="mt-3 space-y-3 pl-6">
           {/* Avatar upload */}
           <div>
-            <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Avatar</label>
+            <label className="text-builder-xs font-semibold text-builder-label uppercase tracking-wider">Avatar</label>
             <div className="mt-1 flex items-center gap-3">
               <div
                 onClick={() => fileInputRef.current?.click()}
@@ -89,7 +91,7 @@ export default function BusinessProfile() {
               {businessProfile.avatarUrl && (
                 <button
                   onClick={() => updateProfile({ avatarUrl: undefined })}
-                  className="text-xs text-gray-400 hover:text-red-500 flex items-center gap-0.5"
+                  className="text-builder-sm text-gray-400 hover:text-red-500 flex items-center gap-0.5"
                 >
                   <X size={12} /> Remove
                 </button>
@@ -110,18 +112,18 @@ export default function BusinessProfile() {
 
           {/* Name */}
           <div>
-            <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Business Name</label>
+            <label className="text-builder-xs font-semibold text-builder-label uppercase tracking-wider">Business Name</label>
             <input
               type="text"
               value={businessProfile.name}
               onChange={(e) => updateProfile({ name: e.target.value })}
               placeholder="Business name"
-              className="mt-1 w-full text-sm border border-gray-200 rounded-lg px-2 py-1.5"
+              className="mt-1 w-full text-builder-base border border-builder-input-border rounded-lg px-2 py-1.5"
             />
           </div>
 
           {/* Verified toggle */}
-          <label className="flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer">
+          <label className="flex items-center gap-1.5 text-builder-sm text-gray-600 cursor-pointer">
             <input
               type="checkbox"
               checked={businessProfile.isVerified}
@@ -134,13 +136,13 @@ export default function BusinessProfile() {
 
           {/* URL fallback */}
           <div>
-            <label className="text-[10px] text-gray-400">Or paste avatar URL</label>
+            <label className="text-builder-xs text-gray-400">Or paste avatar URL</label>
             <input
               type="text"
               value={businessProfile.avatarUrl?.startsWith('data:') ? '' : (businessProfile.avatarUrl || '')}
               onChange={(e) => updateProfile({ avatarUrl: e.target.value || undefined })}
               placeholder="https://example.com/avatar.jpg"
-              className="mt-0.5 w-full text-xs border border-gray-200 rounded px-2 py-1"
+              className="mt-0.5 w-full text-builder-sm border border-builder-input-border rounded px-2 py-1"
             />
           </div>
         </div>

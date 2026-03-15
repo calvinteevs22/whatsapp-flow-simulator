@@ -9,9 +9,9 @@ interface ListPickerProps {
 
 export default function ListPicker({ sections, onSelect, onClose }: ListPickerProps) {
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center">
+    <div className="absolute inset-0 z-50 flex items-end justify-center">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative w-full max-w-[375px] bg-white rounded-t-2xl max-h-[60%] overflow-y-auto animate-slide-up">
+      <div className="relative w-full bg-white rounded-t-2xl max-h-[60%] overflow-y-auto animate-slide-up">
         <div className="sticky top-0 bg-white border-b px-4 py-3 flex items-center justify-between">
           <span className="font-semibold text-wa-text">Select an option</span>
           <button onClick={onClose}>

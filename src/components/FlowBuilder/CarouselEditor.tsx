@@ -33,13 +33,13 @@ export default function CarouselEditor({ message }: CarouselEditorProps) {
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">
+        <label className="text-builder-xs font-semibold text-builder-label uppercase tracking-wider">
           Carousel Cards ({cards.length}/10)
         </label>
         {cards.length < 10 && (
           <button
             onClick={addCard}
-            className="text-wa-link hover:text-wa-header text-xs flex items-center gap-0.5"
+            className="text-wa-link hover:text-wa-header text-builder-sm flex items-center gap-0.5"
           >
             <Plus size={12} /> Add Card
           </button>
@@ -47,7 +47,7 @@ export default function CarouselEditor({ message }: CarouselEditorProps) {
       </div>
 
       {cards.length < 2 && (
-        <p className="text-[10px] text-amber-500 mb-2">Minimum 2 cards required.</p>
+        <p className="text-builder-xs text-amber-500 mb-2">Minimum 2 cards required.</p>
       )}
 
       <div className="space-y-3">

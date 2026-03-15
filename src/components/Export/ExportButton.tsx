@@ -1,12 +1,14 @@
 import { useState, useRef, useEffect } from 'react';
 import { Download, Upload, Image, FileJson, ChevronDown, Loader2 } from 'lucide-react';
 import { useFlow } from '../../context/FlowContext';
+import { useToast } from '../../context/ToastContext';
 import html2canvas from 'html2canvas';
 import ConfirmDialog from '../common/ConfirmDialog';
 import type { Message, BusinessProfile } from '../../types';
 
 export default function ExportButton() {
   const { state, dispatch } = useFlow();
+  const { addToast } = useToast();
   const [open, setOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [pendingImport, setPendingImport] = useState<{ messages: Message[]; businessProfile: BusinessProfile } | null>(null);
@@ -39,8 +41,10 @@ export default function ExportButton() {
       link.download = `whatsapp-flow-${Date.now()}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
+      addToast('PNG exported successfully', 'success');
     } catch (err) {
       console.error('Export failed:', err);
+      addToast('Failed to export PNG', 'error');
     } finally {
       setExporting(false);
     }
@@ -58,6 +62,7 @@ export default function ExportButton() {
     link.href = URL.createObjectURL(blob);
     link.click();
     URL.revokeObjectURL(link.href);
+    addToast('JSON exported successfully', 'success');
   };
 
   const handleImportClick = () => {
@@ -74,7 +79,7 @@ export default function ExportButton() {
       try {
         const data = JSON.parse(ev.target?.result as string);
         if (!Array.isArray(data.messages)) {
-          alert('Invalid flow file: missing messages array.');
+          addToast('Invalid flow file: missing messages array.', 'error');
           return;
         }
         if (state.messages.length > 0) {
@@ -83,7 +88,7 @@ export default function ExportButton() {
           applyImport(data);
         }
       } catch {
-        alert('Failed to parse JSON file.');
+        addToast('Failed to parse JSON file.', 'error');
       }
     };
     reader.readAsText(file);
@@ -97,6 +102,7 @@ export default function ExportButton() {
       dispatch({ type: 'SET_BUSINESS_PROFILE', profile: data.businessProfile });
     }
     setPendingImport(null);
+    addToast('Flow imported successfully', 'success');
   };
 
   return (
