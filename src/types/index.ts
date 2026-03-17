@@ -82,6 +82,8 @@ export interface Toast {
   variant: ToastVariant;
 }
 
+export type PlaybackMode = 'auto' | 'interactive';
+
 export interface AppState {
   messages: Message[];
   businessProfile: BusinessProfile;
@@ -91,12 +93,14 @@ export interface AppState {
     isPlaying: boolean;
     visibleCount: number;
     speed: number;
+    mode: PlaybackMode;
   };
 }
 
 export type AppAction =
   | { type: 'SET_MESSAGES'; messages: Message[] }
   | { type: 'ADD_MESSAGE'; message: Message }
+  | { type: 'ADD_MESSAGES'; messages: Message[] }
   | { type: 'UPDATE_MESSAGE'; id: string; updates: Partial<Message> }
   | { type: 'DELETE_MESSAGE'; id: string }
   | { type: 'REORDER_MESSAGES'; messages: Message[] }
@@ -107,6 +111,8 @@ export type AppAction =
   | { type: 'STOP_PLAYBACK' }
   | { type: 'ADVANCE_PLAYBACK' }
   | { type: 'SET_PLAYBACK_SPEED'; speed: number }
+  | { type: 'START_INTERACTIVE' }
+  | { type: 'INTERACTIVE_ADVANCE' }
   | { type: 'SAVE_TEMPLATE'; name: string }
   | { type: 'DELETE_SAVED_TEMPLATE'; id: string };
 

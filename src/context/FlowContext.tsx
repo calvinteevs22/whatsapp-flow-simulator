@@ -8,6 +8,7 @@ const defaultPlayback = {
   isPlaying: false,
   visibleCount: 0,
   speed: 1500,
+  mode: 'auto' as const,
 };
 
 const defaultState: AppState = {
@@ -54,6 +55,8 @@ function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, messages: action.messages, playback: defaultPlayback };
     case 'ADD_MESSAGE':
       return { ...state, messages: [...state.messages, action.message] };
+    case 'ADD_MESSAGES':
+      return { ...state, messages: [...state.messages, ...action.messages] };
     case 'UPDATE_MESSAGE':
       return {
         ...state,
@@ -106,6 +109,30 @@ function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, playback: { ...state.playback, visibleCount: state.playback.visibleCount + 1 } };
     case 'SET_PLAYBACK_SPEED':
       return { ...state, playback: { ...state.playback, speed: action.speed } };
+    case 'START_INTERACTIVE': {
+      const firstUserIdx = state.messages.findIndex(m => m.sender === 'user');
+      const initialVisible = firstUserIdx > 0 ? firstUserIdx : state.messages.length;
+      return { ...state, playback: { ...state.playback, isPlaying: true, mode: 'interactive', visibleCount: initialVisible } };
+    }
+    case 'INTERACTIVE_ADVANCE': {
+      const msgs = state.messages;
+      let next = state.playback.visibleCount;
+      // Advance past the user message and all subsequent business messages
+      // until we hit the next user message
+      let passedUser = false;
+      for (let i = state.playback.visibleCount; i < msgs.length; i++) {
+        if (msgs[i].sender === 'user') {
+          if (passedUser) {
+            // Stop before the second user message
+            next = i;
+            break;
+          }
+          passedUser = true;
+        }
+        next = i + 1;
+      }
+      return { ...state, playback: { ...state.playback, visibleCount: next } };
+    }
     case 'SAVE_TEMPLATE': {
       const template = {
         id: uuidv4(),
@@ -126,7 +153,7 @@ function appReducer(state: AppState, action: AppAction): AppState {
 function persistingReducer(state: AppState, action: AppAction): AppState {
   const newState = appReducer(state, action);
   // Persist only on data-changing actions
-  if (['SET_MESSAGES', 'ADD_MESSAGE', 'UPDATE_MESSAGE', 'DELETE_MESSAGE', 'DUPLICATE_MESSAGE', 'REORDER_MESSAGES', 'SET_BUSINESS_PROFILE', 'SAVE_TEMPLATE', 'DELETE_SAVED_TEMPLATE'].includes(action.type)) {
+  if (['SET_MESSAGES', 'ADD_MESSAGE', 'ADD_MESSAGES', 'UPDATE_MESSAGE', 'DELETE_MESSAGE', 'DUPLICATE_MESSAGE', 'REORDER_MESSAGES', 'SET_BUSINESS_PROFILE', 'SAVE_TEMPLATE', 'DELETE_SAVED_TEMPLATE'].includes(action.type)) {
     persistState(newState);
   }
   return newState;
