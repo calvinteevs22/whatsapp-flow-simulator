@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   countries, industries, utilityUseCases,
   getCountry, getIndustry,
@@ -16,9 +16,10 @@ import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from '../ui/
 
 interface UtilityCalculatorProps {
   showLocalCurrency: boolean;
+  onResultsChange?: (result: UtilityAggregateResult | null) => void;
 }
 
-export default function UtilityCalculator({ showLocalCurrency }: UtilityCalculatorProps) {
+export default function UtilityCalculator({ showLocalCurrency, onResultsChange }: UtilityCalculatorProps) {
   const [step, setStep] = useState(1);
   const [countryCode, setCountryCode] = useState('');
   const [industryId, setIndustryId] = useState('');
@@ -48,6 +49,14 @@ export default function UtilityCalculator({ showLocalCurrency }: UtilityCalculat
   }, [country, selectedCases, volumes]);
 
   const money = (n: number) => showLocalCurrency && country ? fmtLocal(n, country) : fmtMoney(n);
+
+  const stableOnResultsChange = useCallback((r: UtilityAggregateResult | null) => {
+    onResultsChange?.(r);
+  }, [onResultsChange]);
+
+  useEffect(() => {
+    stableOnResultsChange(results);
+  }, [results, stableOnResultsChange]);
 
   const stepIndicator = (
     <div className="flex items-center gap-2 mb-6 overflow-x-auto pb-2">
