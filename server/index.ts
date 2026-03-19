@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import {
-  createGeminiModel,
+  createAnthropicClient,
   handleGenerateFlow,
   handleRefineFlow,
   handleGenerateFlowStream,
@@ -12,10 +12,10 @@ import {
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const DIST_DIR = join(import.meta.dirname, '..', 'dist');
-const API_KEY = process.env.GEMINI_API_KEY;
+const API_KEY = process.env.ANTHROPIC_API_KEY;
 
 if (!API_KEY) {
-  console.error('Error: GEMINI_API_KEY environment variable is required.');
+  console.error('Error: ANTHROPIC_API_KEY environment variable is required.');
   process.exit(1);
 }
 
@@ -48,7 +48,7 @@ function readBody(req: import('node:http').IncomingMessage): Promise<Record<stri
 }
 
 async function main() {
-  const model = await createGeminiModel(API_KEY);
+  const client = createAnthropicClient(API_KEY);
 
   const server = createServer(async (req, res) => {
     const url = req.url || '/';
@@ -62,7 +62,7 @@ async function main() {
           res.end(JSON.stringify({ error: 'Please provide a flow description.' }));
           return;
         }
-        const result = await handleGenerateFlow(model, body);
+        const result = await handleGenerateFlow(client, body);
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify(result));
       } catch (err: unknown) {
@@ -82,7 +82,7 @@ async function main() {
           res.end(JSON.stringify({ error: 'Please provide a flow description.' }));
           return;
         }
-        await handleGenerateFlowStream(model, body, res);
+        await handleGenerateFlowStream(client, body, res);
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : 'Failed to generate flow';
         console.error('Stream flow error:', err);
@@ -102,7 +102,7 @@ async function main() {
           res.end(JSON.stringify({ error: 'Please provide a refinement instruction.' }));
           return;
         }
-        const result = await handleRefineFlow(model, body);
+        const result = await handleRefineFlow(client, body);
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify(result));
       } catch (err: unknown) {

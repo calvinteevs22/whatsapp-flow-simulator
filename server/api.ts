@@ -1,8 +1,9 @@
 import type { Plugin } from 'vite';
 import { loadEnv } from 'vite';
 import type { IncomingMessage } from 'node:http';
+import Anthropic from '@anthropic-ai/sdk';
 import {
-  createGeminiModel,
+  createAnthropicClient,
   handleGenerateFlow,
   handleRefineFlow,
   handleGenerateFlowStream,
@@ -24,20 +25,20 @@ function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
 
 export function apiPlugin(): Plugin {
   let apiKey: string | undefined;
-  let geminiModel: import('@google/generative-ai').GenerativeModel | null = null;
+  let anthropicClient: Anthropic | null = null;
 
-  async function ensureModel() {
-    if (!geminiModel) {
-      geminiModel = await createGeminiModel(apiKey!);
+  function ensureClient(): Anthropic {
+    if (!anthropicClient) {
+      anthropicClient = createAnthropicClient(apiKey!);
     }
-    return geminiModel;
+    return anthropicClient;
   }
 
   return {
     name: 'api-server',
     config(_, { mode }) {
       const env = loadEnv(mode, process.cwd(), '');
-      apiKey = env.GEMINI_API_KEY;
+      apiKey = env.ANTHROPIC_API_KEY;
     },
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
@@ -45,7 +46,7 @@ export function apiPlugin(): Plugin {
         if (req.url === '/api/generate-flow' && req.method === 'POST') {
           if (!apiKey) {
             res.writeHead(500, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ error: 'API key not configured. Please set GEMINI_API_KEY in your .env file.' }));
+            res.end(JSON.stringify({ error: 'API key not configured. Please set ANTHROPIC_API_KEY in your .env file.' }));
             return;
           }
 
@@ -57,8 +58,8 @@ export function apiPlugin(): Plugin {
               return;
             }
 
-            const model = await ensureModel();
-            const result = await handleGenerateFlow(model, body);
+            const client = ensureClient();
+            const result = await handleGenerateFlow(client, body);
             res.writeHead(200, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify(result));
           } catch (err: unknown) {
@@ -85,8 +86,8 @@ export function apiPlugin(): Plugin {
               res.end(JSON.stringify({ error: 'Please provide a flow description.' }));
               return;
             }
-            const model = await ensureModel();
-            await handleGenerateFlowStream(model, body, res);
+            const client = ensureClient();
+            await handleGenerateFlowStream(client, body, res);
           } catch (err: unknown) {
             const message = err instanceof Error ? err.message : 'Failed to generate flow';
             console.error('Stream flow error:', err);
@@ -116,8 +117,8 @@ export function apiPlugin(): Plugin {
               return;
             }
 
-            const model = await ensureModel();
-            const result = await handleRefineFlow(model, body);
+            const client = ensureClient();
+            const result = await handleRefineFlow(client, body);
             res.writeHead(200);
             res.end(JSON.stringify(result));
           } catch (err: unknown) {

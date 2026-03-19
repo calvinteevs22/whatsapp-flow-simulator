@@ -1,5 +1,8 @@
 import type { ServerResponse } from 'node:http';
 import { v4 as uuidv4 } from 'uuid';
+import Anthropic from '@anthropic-ai/sdk';
+import type { MessageParam, ContentBlockParam } from '@anthropic-ai/sdk/resources/messages';
+import { extractUrls, scrapeUrls, formatScrapedContext } from './scraper';
 
 // ─── System Prompt ───────────────────────────────────────────────
 
@@ -79,6 +82,9 @@ CRITICAL RULES:
 14. Make content realistic, professional, and conversion-optimized.
 15. Generate at least 2-3 carousel cards when using carousel type.
 16. Ensure all button labels are concise (under 20 characters).
+17. When scraped website content is provided, you MUST use the actual image URLs from the scraped data as mediaUrl values instead of Unsplash or stock image URLs. Prioritize [product] and [og] images, then [hero], then [content].
+18. When scraped product data includes prices, use those real prices in carousel cards.
+19. Use the scraped site name for the business profile name and the OG image as avatar if available.
 
 When the user attaches media (images or videos), analyze what each one shows and incorporate them naturally into the flow. Use __ATTACHMENT_0__, __ATTACHMENT_1__, etc. as the mediaUrl value for attached media. Set mediaType to the appropriate type ("image" or "video") and set the message type accordingly.
 
@@ -302,12 +308,13 @@ function sanitizeMessages(messages: GeneratedMessage[]): GeneratedMessage[] {
 
 // ─── Shared Helpers ──────────────────────────────────────────────
 
-function buildTextPrompt(body: GenerateRequest): string {
+function buildTextPrompt(body: GenerateRequest, scrapedContext?: string): string {
   let textPrompt = body.description;
   if (body.industry) textPrompt += `\n\nIndustry hint: ${body.industry}`;
   if (body.category) textPrompt += `\nTemplate category hint: ${body.category}`;
   if (body.tone) textPrompt += `\nTone: ${body.tone}`;
   if (body.messageCount) textPrompt += `\nTarget message count: ${body.messageCount}`;
+  if (scrapedContext) textPrompt += `\n\n${scrapedContext}`;
   return textPrompt;
 }
 
@@ -315,24 +322,41 @@ function getMediaItems(body: GenerateRequest): string[] {
   return body.media || body.images || [];
 }
 
-function buildParts(body: GenerateRequest): import('@google/generative-ai').Part[] {
-  const parts: import('@google/generative-ai').Part[] = [];
+function buildContentBlocks(body: GenerateRequest, scrapedContext?: string): ContentBlockParam[] {
+  const blocks: ContentBlockParam[] = [];
   const mediaItems = getMediaItems(body);
 
-  parts.push({ text: buildTextPrompt(body) });
-
+  // Add image attachments first
   if (mediaItems.length) {
     for (let i = 0; i < mediaItems.length; i++) {
       const dataUrl = mediaItems[i];
-      const match = dataUrl.match(/^data:((image|video)\/[^;]+);base64,(.+)$/);
+      const match = dataUrl.match(/^data:((image)\/([^;]+));base64,(.+)$/);
       if (match) {
-        parts.push({ inlineData: { mimeType: match[1], data: match[3] } });
-        parts.push({ text: `This is attachment ${i} (${match[2]}, use __ATTACHMENT_${i}__ as mediaUrl). Analyze what it shows and incorporate it into the flow.` });
+        blocks.push({
+          type: 'image',
+          source: { type: 'base64', media_type: match[1] as 'image/jpeg' | 'image/png' | 'image/gif' | 'image/webp', data: match[4] },
+        });
+        blocks.push({
+          type: 'text',
+          text: `This is attachment ${i} (image, use __ATTACHMENT_${i}__ as mediaUrl). Analyze what it shows and incorporate it into the flow.`,
+        });
+      } else {
+        // For video or unsupported media, describe it as text
+        const videoMatch = dataUrl.match(/^data:(video\/[^;]+);base64,/);
+        if (videoMatch) {
+          blocks.push({
+            type: 'text',
+            text: `Attachment ${i} is a video (${videoMatch[1]}). Use __ATTACHMENT_${i}__ as mediaUrl with mediaType "video". Incorporate it into the flow.`,
+          });
+        }
       }
     }
   }
 
-  return parts;
+  // Add the text prompt
+  blocks.push({ type: 'text', text: buildTextPrompt(body, scrapedContext) });
+
+  return blocks;
 }
 
 function parseAndClean(text: string): string {
@@ -411,40 +435,63 @@ function buildResult(parsed: { messages: GeneratedMessage[]; businessProfile: { 
   };
 }
 
+function extractText(response: Anthropic.Message): string {
+  for (const block of response.content) {
+    if (block.type === 'text') return block.text;
+  }
+  return '';
+}
+
 // ─── Core Handlers ───────────────────────────────────────────────
 
+async function scrapeDescriptionUrls(description: string): Promise<string> {
+  const urls = extractUrls(description);
+  if (urls.length === 0) return '';
+  const pages = await scrapeUrls(urls);
+  return formatScrapedContext(pages);
+}
+
 export async function handleGenerateFlow(
-  model: import('@google/generative-ai').GenerativeModel,
+  client: Anthropic,
   body: GenerateRequest,
 ) {
-  const parts = buildParts(body);
+  const scrapedContext = await scrapeDescriptionUrls(body.description);
+  const contentBlocks = buildContentBlocks(body, scrapedContext);
   const mediaItems = getMediaItems(body);
 
-  const result = await model.generateContent({
-    contents: [{ role: 'user', parts }],
-    systemInstruction: SYSTEM_PROMPT,
+  const messages: MessageParam[] = [{ role: 'user', content: contentBlocks }];
+
+  const result = await client.messages.create({
+    model: 'claude-sonnet-4-20250514',
+    max_tokens: 4096,
+    system: SYSTEM_PROMPT,
+    messages,
   });
 
-  const responseText = result.response.text();
+  const responseText = extractText(result);
 
   let parsed: { messages: GeneratedMessage[]; businessProfile: { name: string; avatarUrl?: string; isVerified?: boolean } };
   try {
     parsed = JSON.parse(parseAndClean(responseText));
   } catch {
-    const retryResult = await model.generateContent({
-      contents: [{ role: 'user', parts: [{ text: `Fix the following JSON to be valid. Respond with ONLY the corrected JSON, no explanation or markdown fences.\n\n${responseText}` }] }],
+    const retryResult = await client.messages.create({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 4096,
+      messages: [{ role: 'user', content: `Fix the following JSON to be valid. Respond with ONLY the corrected JSON, no explanation or markdown fences.\n\n${responseText}` }],
     });
-    parsed = JSON.parse(parseAndClean(retryResult.response.text()));
+    parsed = JSON.parse(parseAndClean(extractText(retryResult)));
   }
 
   const validation = validateFlowResponse(parsed);
   if (!validation.valid) {
     const fixPrompt = `The following JSON has validation errors:\n${validation.errors.join('\n')}\n\nFix the JSON to resolve these errors. Respond with ONLY the corrected JSON, no explanation.\n\n${JSON.stringify(parsed)}`;
-    const retryResult = await model.generateContent({
-      contents: [{ role: 'user', parts: [{ text: fixPrompt }] }],
-      systemInstruction: SYSTEM_PROMPT,
+    const retryResult = await client.messages.create({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 4096,
+      system: SYSTEM_PROMPT,
+      messages: [{ role: 'user', content: fixPrompt }],
     });
-    parsed = JSON.parse(parseAndClean(retryResult.response.text()));
+    parsed = JSON.parse(parseAndClean(extractText(retryResult)));
 
     const revalidation = validateFlowResponse(parsed);
     if (!revalidation.valid) {
@@ -456,26 +503,30 @@ export async function handleGenerateFlow(
 }
 
 export async function handleRefineFlow(
-  model: import('@google/generative-ai').GenerativeModel,
+  client: Anthropic,
   body: RefineRequest,
 ) {
   const refinePrompt = `Here is an existing WhatsApp conversation flow as JSON:\n\n${JSON.stringify({ messages: body.messages, businessProfile: body.businessProfile }, null, 2)}\n\nThe user wants to refine this flow with the following instruction:\n"${body.refinement}"\n\nApply the requested changes and return the complete updated flow as JSON, following the same schema. Respond with ONLY the JSON.`;
 
-  const result = await model.generateContent({
-    contents: [{ role: 'user', parts: [{ text: refinePrompt }] }],
-    systemInstruction: SYSTEM_PROMPT,
+  const result = await client.messages.create({
+    model: 'claude-sonnet-4-20250514',
+    max_tokens: 4096,
+    system: SYSTEM_PROMPT,
+    messages: [{ role: 'user', content: refinePrompt }],
   });
 
-  const responseText = result.response.text();
+  const responseText = extractText(result);
 
   let parsed: { messages: GeneratedMessage[]; businessProfile: { name: string; avatarUrl?: string; isVerified?: boolean } };
   try {
     parsed = JSON.parse(parseAndClean(responseText));
   } catch {
-    const retryResult = await model.generateContent({
-      contents: [{ role: 'user', parts: [{ text: `Fix the following JSON to be valid. Respond with ONLY the corrected JSON, no explanation or markdown fences.\n\n${responseText}` }] }],
+    const retryResult = await client.messages.create({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 4096,
+      messages: [{ role: 'user', content: `Fix the following JSON to be valid. Respond with ONLY the corrected JSON, no explanation or markdown fences.\n\n${responseText}` }],
     });
-    parsed = JSON.parse(parseAndClean(retryResult.response.text()));
+    parsed = JSON.parse(parseAndClean(extractText(retryResult)));
   }
 
   const validation = validateFlowResponse(parsed);
@@ -487,11 +538,10 @@ export async function handleRefineFlow(
 }
 
 export async function handleGenerateFlowStream(
-  model: import('@google/generative-ai').GenerativeModel,
+  client: Anthropic,
   body: GenerateRequest,
   res: ServerResponse,
 ) {
-  const parts = buildParts(body);
   const mediaItems = getMediaItems(body);
 
   res.writeHead(200, {
@@ -505,22 +555,30 @@ export async function handleGenerateFlowStream(
   };
 
   try {
+    sendEvent('progress', { stage: 'scraping' });
+
+    const scrapedContext = await scrapeDescriptionUrls(body.description);
+    const contentBlocks = buildContentBlocks(body, scrapedContext);
+
     sendEvent('progress', { stage: 'generating' });
 
-    const streamResult = await model.generateContentStream({
-      contents: [{ role: 'user', parts }],
-      systemInstruction: SYSTEM_PROMPT,
+    const stream = client.messages.stream({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 4096,
+      system: SYSTEM_PROMPT,
+      messages: [{ role: 'user', content: contentBlocks }],
     });
 
     let fullText = '';
     let tokenCount = 0;
 
-    for await (const chunk of streamResult.stream) {
-      const chunkText = chunk.text();
-      fullText += chunkText;
-      tokenCount += chunkText.length;
+    stream.on('text', (text) => {
+      fullText += text;
+      tokenCount += text.length;
       sendEvent('progress', { stage: 'streaming', tokens: tokenCount });
-    }
+    });
+
+    await stream.finalMessage();
 
     sendEvent('progress', { stage: 'parsing' });
 
@@ -528,10 +586,12 @@ export async function handleGenerateFlowStream(
     try {
       parsed = JSON.parse(parseAndClean(fullText));
     } catch {
-      const retryResult = await model.generateContent({
-        contents: [{ role: 'user', parts: [{ text: `Fix the following JSON to be valid. Respond with ONLY the corrected JSON, no explanation or markdown fences.\n\n${fullText}` }] }],
+      const retryResult = await client.messages.create({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 4096,
+        messages: [{ role: 'user', content: `Fix the following JSON to be valid. Respond with ONLY the corrected JSON, no explanation or markdown fences.\n\n${fullText}` }],
       });
-      parsed = JSON.parse(parseAndClean(retryResult.response.text()));
+      parsed = JSON.parse(parseAndClean(extractText(retryResult)));
     }
 
     const validation = validateFlowResponse(parsed);
@@ -554,10 +614,8 @@ export async function handleGenerateFlowStream(
   }
 }
 
-// ─── Model Factory ───────────────────────────────────────────────
+// ─── Client Factory ───────────────────────────────────────────────
 
-export async function createGeminiModel(apiKey: string) {
-  const { GoogleGenerativeAI } = await import('@google/generative-ai');
-  const genAI = new GoogleGenerativeAI(apiKey);
-  return genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+export function createAnthropicClient(apiKey: string): Anthropic {
+  return new Anthropic({ apiKey });
 }
