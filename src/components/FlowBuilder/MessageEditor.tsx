@@ -220,12 +220,12 @@ export default function MessageEditor({ message }: MessageEditorProps) {
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={handleDrop}
                 onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-builder-border rounded-lg p-3 text-center cursor-pointer hover:border-wa-teal hover:bg-gray-50 transition-colors"
+                className="border-2 border-dashed border-builder-border rounded-lg p-3 text-center cursor-pointer hover:border-primary-400 hover:bg-gray-50 transition-colors"
               >
                 <div className="flex flex-col items-center gap-1">
                   <Upload size={16} className="text-gray-400" />
                   <span className="text-builder-sm text-gray-500">
-                    Drop a file or <span className="text-wa-link">browse</span>
+                    Drop a file or <span className="text-primary-500">browse</span>
                   </span>
                   <span className="text-builder-xs text-gray-400">PNG, JPG, GIF, MP4, PDF, DOC up to 5MB</span>
                 </div>

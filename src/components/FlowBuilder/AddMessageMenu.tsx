@@ -49,7 +49,7 @@ export default function AddMessageMenu() {
             setOpen(true);
           }
         }}
-        className="flex items-center gap-1 text-builder-sm text-wa-link hover:text-wa-header font-medium"
+        className="flex items-center gap-1 text-builder-sm text-primary-500 hover:text-primary-700 font-medium"
       >
         <Plus size={14} /> Add
       </button>
@@ -62,37 +62,37 @@ export default function AddMessageMenu() {
               onClick={() => addMsg('business', 'text')}
               className="w-full px-3 py-2 text-left text-builder-base hover:bg-gray-50 flex items-center gap-2 transition-colors duration-150"
             >
-              <Type size={14} className="text-wa-header" /> Business Text
+              <Type size={14} className="text-primary-600" /> Business Text
             </button>
             <button
               onClick={() => addMsg('business', 'image')}
               className="w-full px-3 py-2 text-left text-builder-base hover:bg-gray-50 flex items-center gap-2 transition-colors duration-150"
             >
-              <Image size={14} className="text-wa-header" /> Business Image
+              <Image size={14} className="text-primary-600" /> Business Image
             </button>
             <button
               onClick={() => addMsg('business', 'video')}
               className="w-full px-3 py-2 text-left text-builder-base hover:bg-gray-50 flex items-center gap-2 transition-colors duration-150"
             >
-              <Video size={14} className="text-wa-header" /> Business Video
+              <Video size={14} className="text-primary-600" /> Business Video
             </button>
             <button
               onClick={() => addMsg('business', 'document')}
               className="w-full px-3 py-2 text-left text-builder-base hover:bg-gray-50 flex items-center gap-2 transition-colors duration-150"
             >
-              <FileText size={14} className="text-wa-header" /> Business Document
+              <FileText size={14} className="text-primary-600" /> Business Document
             </button>
             <button
               onClick={() => addMsg('business', 'interactive')}
               className="w-full px-3 py-2 text-left text-builder-base hover:bg-gray-50 flex items-center gap-2 transition-colors duration-150"
             >
-              <MessageSquare size={14} className="text-wa-header" /> Business Interactive
+              <MessageSquare size={14} className="text-primary-600" /> Business Interactive
             </button>
             <button
               onClick={() => addMsg('business', 'carousel')}
               className="w-full px-3 py-2 text-left text-builder-base hover:bg-gray-50 flex items-center gap-2 transition-colors duration-150"
             >
-              <Layers size={14} className="text-wa-header" /> Business Carousel
+              <Layers size={14} className="text-primary-600" /> Business Carousel
             </button>
             <div className="border-t border-gray-100 my-1" />
             <button

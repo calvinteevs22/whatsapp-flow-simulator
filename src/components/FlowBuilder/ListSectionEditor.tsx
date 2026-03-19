@@ -67,7 +67,7 @@ export default function ListSectionEditor({ message }: ListSectionEditorProps) {
         </label>
         <button
           onClick={addSection}
-          className="text-wa-link hover:text-wa-header text-builder-sm flex items-center gap-0.5"
+          className="text-primary-500 hover:text-primary-700 text-builder-sm flex items-center gap-0.5"
         >
           <Plus size={12} /> Add Section
         </button>
@@ -134,7 +134,7 @@ export default function ListSectionEditor({ message }: ListSectionEditorProps) {
               ))}
               <button
                 onClick={() => addItem(sIdx)}
-                className="text-builder-xs text-wa-link hover:text-wa-header flex items-center gap-0.5"
+                className="text-builder-xs text-primary-500 hover:text-primary-700 flex items-center gap-0.5"
               >
                 <Plus size={10} /> Add Item
               </button>

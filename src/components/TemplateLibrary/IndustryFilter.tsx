@@ -1,4 +1,5 @@
 import type { Industry } from '../../types';
+import { allIndustries, industryLabels } from '../../data/industryMeta';
 
 interface IndustryFilterProps {
   value: Industry | '';
@@ -7,20 +8,7 @@ interface IndustryFilterProps {
 
 const industries: { value: Industry | ''; label: string }[] = [
   { value: '', label: 'All Industries' },
-  { value: 'ecommerce', label: 'E-commerce' },
-  { value: 'travel', label: 'Travel' },
-  { value: 'finance', label: 'Finance' },
-  { value: 'healthcare', label: 'Healthcare' },
-  { value: 'food', label: 'Food & Dining' },
-  { value: 'automotive', label: 'Automotive' },
-  { value: 'realestate', label: 'Real Estate' },
-  { value: 'education', label: 'Education' },
-  { value: 'telecom', label: 'Telecom' },
-  { value: 'insurance', label: 'Insurance' },
-  { value: 'government', label: 'Government / Utilities' },
-  { value: 'lending', label: 'BFSI / Lending' },
-  { value: 'media', label: 'Media & Entertainment' },
-  { value: 'logistics', label: 'Logistics & Delivery' },
+  ...allIndustries.map((ind) => ({ value: ind, label: industryLabels[ind] })),
 ];
 
 export default function IndustryFilter({ value, onChange }: IndustryFilterProps) {

@@ -46,7 +46,7 @@ export default function SavedTemplateCard({ template, onApply, onDelete }: Saved
       </div>
       <button
         onClick={onApply}
-        className="mt-2 text-xs font-medium text-wa-link hover:text-wa-header transition-colors"
+        className="mt-2 text-xs font-medium text-primary-500 hover:text-primary-700 transition-colors"
       >
         Use Template
       </button>

@@ -21,7 +21,7 @@ export default function AppLayout({ left, center, header }: AppLayoutProps) {
           onClick={() => setMobileTab('preview')}
           className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-sm font-medium transition-colors ${
             mobileTab === 'preview'
-              ? 'text-wa-header border-b-2 border-wa-header'
+              ? 'text-primary-600 border-b-2 border-primary-500'
               : 'text-gray-500'
           }`}
         >
@@ -32,7 +32,7 @@ export default function AppLayout({ left, center, header }: AppLayoutProps) {
           onClick={() => setMobileTab('builder')}
           className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-sm font-medium transition-colors ${
             mobileTab === 'builder'
-              ? 'text-wa-header border-b-2 border-wa-header'
+              ? 'text-primary-600 border-b-2 border-primary-500'
               : 'text-gray-500'
           }`}
         >

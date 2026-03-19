@@ -110,7 +110,7 @@ export default function ExportButton() {
       <button
         onClick={() => setOpen(!open)}
         disabled={exporting}
-        className="flex items-center gap-1.5 px-3 py-1.5 bg-wa-header text-white text-sm rounded-lg hover:bg-wa-teal disabled:opacity-50 transition-colors"
+        className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-500 text-white text-sm rounded-lg hover:bg-primary-600 disabled:opacity-50 transition-colors"
       >
         {exporting ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
         Export

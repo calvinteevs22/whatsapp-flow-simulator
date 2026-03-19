@@ -63,7 +63,7 @@ export default function ConfirmDialog({
           </button>
           <button
             onClick={handleConfirm}
-            className="px-3 py-1.5 text-sm bg-wa-header text-white rounded-lg hover:bg-wa-teal transition-colors"
+            className="px-3 py-1.5 text-sm bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors"
           >
             {confirmLabel}
           </button>

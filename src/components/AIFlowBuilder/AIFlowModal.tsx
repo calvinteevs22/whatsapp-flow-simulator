@@ -234,6 +234,7 @@ export default function AIFlowModal({ onClose }: { onClose: () => void }) {
             switch (event.type) {
               case 'progress':
                 setStreamProgress(
+                  event.stage === 'scraping' ? 'Analyzing website...' :
                   event.stage === 'generating' ? 'Generating...' :
                   event.stage === 'streaming' ? `Streaming (${event.tokens} chars)...` :
                   event.stage === 'parsing' ? 'Parsing response...' : ''

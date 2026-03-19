@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LayoutGrid, Save } from 'lucide-react';
+import { LayoutGrid, Save, Sparkles } from 'lucide-react';
 import { useFlow } from '../../context/FlowContext';
 import { useToast } from '../../context/ToastContext';
 import MessageList from './MessageList';
@@ -7,6 +7,7 @@ import BusinessProfile from './BusinessProfile';
 import AddMessageMenu from './AddMessageMenu';
 import MessageEditor from './MessageEditor';
 import TemplateDrawer from '../TemplateLibrary/TemplateDrawer';
+import AIFlowModal from '../AIFlowBuilder/AIFlowModal';
 
 export default function FlowPanel() {
   const { state, dispatch } = useFlow();
@@ -14,6 +15,7 @@ export default function FlowPanel() {
   const selectedMessage = state.messages.find((m) => m.id === state.selectedMessageId);
   const [showTemplates, setShowTemplates] = useState(false);
   const [showSaveDialog, setShowSaveDialog] = useState(false);
+  const [showAIModal, setShowAIModal] = useState(false);
   const [saveName, setSaveName] = useState('');
 
   const handleSave = () => {
@@ -33,6 +35,13 @@ export default function FlowPanel() {
           <p className="text-builder-sm text-gray-500 mt-0.5">{state.messages.length} messages in flow</p>
         </div>
         <div className="flex items-center gap-2">
+          <button
+            onClick={() => setShowAIModal(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-builder-base font-medium text-purple-600 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors"
+          >
+            <Sparkles size={14} />
+            AI
+          </button>
           <button
             onClick={() => setShowSaveDialog(true)}
             className="flex items-center gap-1.5 px-3 py-1.5 text-builder-base font-medium text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
@@ -106,7 +115,7 @@ export default function FlowPanel() {
               <button
                 onClick={handleSave}
                 disabled={!saveName.trim()}
-                className="px-3 py-1.5 text-sm bg-wa-header text-white rounded-lg hover:bg-wa-teal transition-colors disabled:opacity-50"
+                className="px-3 py-1.5 text-sm bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors disabled:opacity-50"
               >
                 Save
               </button>
@@ -116,6 +125,8 @@ export default function FlowPanel() {
       )}
 
       <TemplateDrawer open={showTemplates} onClose={() => setShowTemplates(false)} />
+
+      {showAIModal && <AIFlowModal onClose={() => setShowAIModal(false)} />}
     </div>
   );
 }

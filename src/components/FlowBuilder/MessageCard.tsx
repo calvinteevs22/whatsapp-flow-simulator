@@ -37,7 +37,7 @@ export default function MessageCard({ message, index }: MessageCardProps) {
       style={style}
       className={`flex items-start gap-1.5 p-2 rounded-lg border cursor-pointer transition-all group
         ${isSelected
-          ? 'border-wa-green bg-green-50'
+          ? 'border-primary-400 bg-primary-50'
           : 'border-gray-200 hover:border-gray-300 hover:shadow-sm bg-white'}`}
       onClick={() => dispatch({ type: 'SELECT_MESSAGE', id: message.id })}
     >
@@ -51,7 +51,7 @@ export default function MessageCard({ message, index }: MessageCardProps) {
 
       <div
         className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5
-          ${isBusiness ? 'bg-wa-green/10 text-wa-header' : 'bg-gray-100 text-gray-500'}`}
+          ${isBusiness ? 'bg-primary-50 text-primary-600' : 'bg-gray-100 text-gray-500'}`}
       >
         {isBusiness ? <Building2 size={12} /> : <User size={12} />}
       </div>
@@ -61,7 +61,7 @@ export default function MessageCard({ message, index }: MessageCardProps) {
           <span className="text-builder-xs font-semibold uppercase tracking-wider text-gray-400">
             {index + 1}.
           </span>
-          <span className={`text-builder-xs font-medium uppercase tracking-wider ${isBusiness ? 'text-wa-header' : 'text-gray-500'}`}>
+          <span className={`text-builder-xs font-medium uppercase tracking-wider ${isBusiness ? 'text-primary-600' : 'text-gray-500'}`}>
             {isBusiness ? 'Business' : 'User'}
           </span>
           {message.type !== 'text' && (
@@ -88,7 +88,7 @@ export default function MessageCard({ message, index }: MessageCardProps) {
             e.stopPropagation();
             dispatch({ type: 'DUPLICATE_MESSAGE', id: message.id });
           }}
-          className="text-gray-300 hover:text-wa-teal p-0.5"
+          className="text-gray-300 hover:text-primary-500 p-0.5"
           title="Duplicate"
         >
           <Copy size={13} />

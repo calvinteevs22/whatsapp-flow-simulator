@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme {
+  /* ===== WhatsApp Preview Colors (UNCHANGED) ===== */
   --color-wa-header: #075E54;
   --color-wa-teal: #128C7E;
   --color-wa-green: #25D366;
@@ -14,15 +15,54 @@
   --color-wa-verified: #00A884;
   --color-wa-quick-reply-bg: #E1F3FB;
 
-  /* Builder design tokens */
-  --color-builder-bg: #F9FAFB;
+  /* ===== WhatsApp Teal-Green Primary Scale ===== */
+  --color-primary-50: #E6F5F1;
+  --color-primary-100: #C2E8DC;
+  --color-primary-200: #99D9C4;
+  --color-primary-300: #6ECAAC;
+  --color-primary-400: #34B08D;
+  --color-primary-500: #128C7E;
+  --color-primary-600: #0A7A6E;
+  --color-primary-700: #075E54;
+  --color-primary-800: #054D45;
+  --color-primary-900: #033D37;
+
+  /* ===== Surfaces ===== */
+  --color-surface-0: #FFFFFF;
+  --color-surface-50: #FAFAFA;
+  --color-surface-100: #F5F5F4;
+  --color-surface-200: #E7E5E4;
+
+  /* ===== Builder Tokens (updated) ===== */
+  --color-builder-bg: #FAFAFA;
   --color-builder-section-bg: #F3F4F6;
   --color-builder-border: #E5E7EB;
   --color-builder-label: #6B7280;
   --color-builder-input-border: #D1D5DB;
-  --color-builder-accent: #075E54;
+  --color-builder-accent: #128C7E;
+  --color-builder-accent-hover: #075E54;
+
+  /* ===== Text ===== */
+  --color-text-primary: #1C1917;
+  --color-text-secondary: #57534E;
+  --color-text-tertiary: #A8A29E;
+
+  /* ===== Shadows ===== */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.08);
+  --shadow-xl: 0 24px 48px rgba(0, 0, 0, 0.10);
 
   --font-family-sans: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* ===== Dark Surface for Hero ===== */
+  --color-gray-950: #030712;
+
+  /* ===== Glow Shadows ===== */
+  --shadow-glow-sm: 0 0 15px rgba(18, 140, 126, 0.15);
+  --shadow-glow-md: 0 0 30px rgba(18, 140, 126, 0.20);
+  --shadow-glow-lg: 0 0 60px rgba(18, 140, 126, 0.25);
+  --shadow-card-hover: 0 8px 30px rgba(0, 0, 0, 0.08), 0 0 1px rgba(0, 0, 0, 0.1);
 }
 
 * {
@@ -30,7 +70,117 @@
   scrollbar-color: #888 transparent;
 }
 
-/* Entry animations */
+/* ===== Site Typography Scale ===== */
+.text-display {
+  font-size: 48px;
+  line-height: 56px;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+.text-display-sm {
+  font-size: 36px;
+  line-height: 44px;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+
+.text-heading {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+}
+
+.text-subheading {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+}
+
+.text-body-lg {
+  font-size: 18px;
+  line-height: 28px;
+}
+
+.text-body {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.text-caption {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* ===== Builder Typography Scale ===== */
+.text-builder-xs {
+  font-size: 10px;
+  line-height: 14px;
+}
+
+.text-builder-sm {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.text-builder-base {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.text-builder-lg {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+/* Gradient text */
+.text-gradient-brand {
+  background: linear-gradient(135deg, #25D366 0%, #128C7E 40%, #00A884 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Glassmorphism cards */
+.glass-card-light {
+  background: rgba(255, 255, 255, 0.70);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.50);
+}
+
+/* Gradient border on hover (via ::before) */
+.gradient-border { position: relative; background-clip: padding-box; border: 1px solid transparent; }
+.gradient-border::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; margin: -1px; border-radius: inherit;
+  background: linear-gradient(135deg, rgba(18,140,126,0.4), rgba(37,211,102,0.2), rgba(7,94,84,0.4));
+  opacity: 0; transition: opacity 0.3s ease;
+}
+.gradient-border:hover::before { opacity: 1; }
+
+/* Phone screen glow (for hero) */
+.phone-screen-glow {
+  box-shadow: 0 0 60px 15px rgba(18,140,126,0.12), 0 0 120px 30px rgba(37,211,102,0.06), 0 25px 50px -12px rgba(0,0,0,0.25);
+}
+
+/* Glass reflection overlay on phone */
+.glass-reflection::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(165deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 30%, transparent 50%);
+  pointer-events: none; z-index: 40;
+}
+
+/* Dot grid background */
+.bg-dot-pattern {
+  background-image: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* CTA radial glow */
+.cta-radial-overlay {
+  background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(37,211,102,0.15) 0%, transparent 70%);
+}
+
+/* ===== Entry Animations ===== */
 @keyframes slide-up {
   from {
     opacity: 0;
@@ -61,7 +211,7 @@
   to { transform: translateX(0); }
 }
 
-/* Exit animations */
+/* ===== Exit Animations ===== */
 @keyframes slide-out-right {
   from { transform: translateX(0); }
   to { transform: translateX(100%); }
@@ -101,33 +251,33 @@
   animation: slide-down 0.2s ease-in forwards;
 }
 
-/* Builder typography scale */
-.text-builder-xs {
-  font-size: 10px;
-  line-height: 14px;
+@keyframes mesh-drift {
+  0%, 100% { background-position: 0% 0%, 100% 0%, 50% 100%; }
+  33% { background-position: 100% 50%, 0% 100%, 50% 0%; }
+  66% { background-position: 50% 100%, 50% 0%, 0% 50%; }
 }
-
-.text-builder-sm {
-  font-size: 12px;
-  line-height: 16px;
+@keyframes orb-float {
+  0%, 100% { transform: translate(0,0) scale(1); opacity: 0.4; }
+  50% { transform: translate(30px,-20px) scale(1.1); opacity: 0.6; }
 }
-
-.text-builder-base {
-  font-size: 14px;
-  line-height: 20px;
+@keyframes orb-float-reverse {
+  0%, 100% { transform: translate(0,0) scale(1); opacity: 0.3; }
+  50% { transform: translate(-20px,15px) scale(1.15); opacity: 0.5; }
 }
-
-.text-builder-lg {
-  font-size: 16px;
-  line-height: 24px;
+@keyframes typing-bounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-5px); }
 }
+.animate-mesh-drift { animation: mesh-drift 20s ease-in-out infinite; }
+.animate-orb-float { animation: orb-float 8s ease-in-out infinite; }
+.animate-orb-float-reverse { animation: orb-float-reverse 10s ease-in-out infinite; }
 
+/* ===== WhatsApp Preview Styles ===== */
 .wa-doodle-bg {
   background-color: #ECE5DD;
   background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c8c3ba' fill-opacity='0.15'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
 }
 
-/* WhatsApp message bubble tails */
 .bubble-tail-left::before {
   content: '';
   position: absolute;

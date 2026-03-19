@@ -61,7 +61,7 @@ export default function ButtonEditor({ message }: ButtonEditorProps) {
         {buttons.length < 3 && (
           <button
             onClick={addButton}
-            className="text-wa-link hover:text-wa-header text-builder-sm flex items-center gap-0.5"
+            className="text-primary-500 hover:text-primary-700 text-builder-sm flex items-center gap-0.5"
           >
             <Plus size={12} /> Add
           </button>

@@ -24,16 +24,20 @@ export default function MessageBubble({ message, index }: MessageBubbleProps) {
   };
 
   const handleQuickReply = (label: string) => {
-    dispatch({
-      type: 'ADD_MESSAGE',
-      message: {
-        id: crypto.randomUUID(),
-        sender: 'user',
-        type: 'text',
-        content: label,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      },
-    });
+    if (state.playback.mode === 'interactive' && state.playback.isPlaying) {
+      dispatch({ type: 'INTERACTIVE_ADVANCE' });
+    } else {
+      dispatch({
+        type: 'ADD_MESSAGE',
+        message: {
+          id: crypto.randomUUID(),
+          sender: 'user',
+          type: 'text',
+          content: label,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        },
+      });
+    }
   };
 
   if (message.type === 'carousel' && message.carouselCards && message.carouselCards.length > 0) {
@@ -65,7 +69,7 @@ export default function MessageBubble({ message, index }: MessageBubbleProps) {
           ${isBusiness
             ? 'bg-white bubble-tail-left rounded-tl-none'
             : 'bg-wa-light-green bubble-tail-right rounded-tr-none'}
-          ${isSelected ? 'ring-2 ring-wa-green ring-offset-1' : ''}
+          ${isSelected ? 'ring-2 ring-primary-400 ring-offset-1' : ''}
           shadow-[0_1px_0.5px_rgba(0,0,0,0.13)]`}
       >
         {/* Header */}

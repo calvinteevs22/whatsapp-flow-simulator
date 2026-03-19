@@ -65,7 +65,7 @@ export default function TemplateLibrary() {
           onClick={() => setActiveTab('library')}
           className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-sm font-medium transition-colors ${
             activeTab === 'library'
-              ? 'text-wa-header border-b-2 border-wa-header'
+              ? 'text-primary-600 border-b-2 border-primary-500'
               : 'text-gray-500 hover:text-gray-700'
           }`}
         >
@@ -76,7 +76,7 @@ export default function TemplateLibrary() {
           onClick={() => setActiveTab('my')}
           className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-sm font-medium transition-colors ${
             activeTab === 'my'
-              ? 'text-wa-header border-b-2 border-wa-header'
+              ? 'text-primary-600 border-b-2 border-primary-500'
               : 'text-gray-500 hover:text-gray-700'
           }`}
         >
@@ -101,7 +101,7 @@ export default function TemplateLibrary() {
                   onClick={() => setCategory(cat as TemplateCategory | '')}
                   className={`px-2.5 py-1 text-xs rounded-full font-medium transition-colors ${
                     category === cat
-                      ? 'bg-wa-header text-white'
+                      ? 'bg-primary-500 text-white'
                       : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                   }`}
                 >

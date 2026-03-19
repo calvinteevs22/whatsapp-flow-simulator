@@ -110,7 +110,7 @@ export default function CarouselCardEditor({ card, index, canDelete, onChange, o
           onDragOver={(e) => e.preventDefault()}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
-          className="border-2 border-dashed border-builder-border rounded p-2 text-center cursor-pointer hover:border-wa-teal hover:bg-gray-50 transition-colors"
+          className="border-2 border-dashed border-builder-border rounded p-2 text-center cursor-pointer hover:border-primary-400 hover:bg-gray-50 transition-colors"
         >
           <div className="flex flex-col items-center gap-0.5">
             <Upload size={14} className="text-gray-400" />
@@ -185,7 +185,7 @@ export default function CarouselCardEditor({ card, index, canDelete, onChange, o
             CTAs ({card.buttons.length}/2)
           </label>
           {card.buttons.length < 2 && (
-            <button onClick={addButton} className="text-wa-link hover:text-wa-header text-builder-xs flex items-center gap-0.5">
+            <button onClick={addButton} className="text-primary-500 hover:text-primary-700 text-builder-xs flex items-center gap-0.5">
               <Plus size={10} /> Add
             </button>
           )}

@@ -46,11 +46,11 @@ export default function BusinessProfile() {
         )}
 
         {/* Avatar preview */}
-        <div className="w-7 h-7 rounded-full bg-wa-green/20 flex items-center justify-center shrink-0 overflow-hidden">
+        <div className="w-7 h-7 rounded-full bg-primary-50 flex items-center justify-center shrink-0 overflow-hidden">
           {businessProfile.avatarUrl ? (
             <img src={businessProfile.avatarUrl} alt="" className="w-full h-full object-cover" />
           ) : (
-            <span className="text-builder-sm font-bold text-wa-header">
+            <span className="text-builder-sm font-bold text-primary-600">
               {businessProfile.name.charAt(0).toUpperCase()}
             </span>
           )}
